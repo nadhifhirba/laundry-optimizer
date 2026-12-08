@@ -70,16 +70,16 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-xl space-y-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1 text-xs font-bold text-[#7BA989] backdrop-blur-sm">
-            <Sparkles size={12} /> Real-time Availability
+            <Sparkles size={12} aria-hidden="true" /> Ketersediaan saat ini
           </span>
-          <h1 className="text-4xl font-black leading-[1.1] tracking-tight sm:text-5xl" style={{ fontFamily: "var(--font-nunito)" }}>
+          <h2 className="display text-4xl sm:text-5xl" style={{ fontFamily: "var(--font-nunito)" }}>
             Laundry kiloan,{" "}
-            <span style={{ color: "#7BA989" }}>tanpa tunggu</span>
-          </h1>
-          <p className="text-base leading-relaxed text-[#6B7B8A]">
+            <span style={{ color: "#3F6350" }}>tanpa tunggu</span>
+          </h2>
+          <p className="text-base leading-relaxed text-[#5C6B78]">
             Cek kapasitas laundry terdekat real-time. Booking slot, antar-jemput, semua dari satu tempat.
           </p>
-          <div className="flex items-center gap-4 pt-1 text-sm text-[#A3B0BC]">
+          <div className="flex items-center gap-4 pt-1 text-sm text-[#63727F]">
             <span className="flex items-center gap-1.5">
               <MapPin size={13} className="text-[#B8D4E3]" />
               Jakarta Pusat
@@ -95,12 +95,13 @@ export default function HomePage() {
       {/* Sort + Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Filter size={14} className="text-[#A3B0BC]" />
+          <Filter size={14} className="text-[#63727F]" aria-hidden="true" />
           {(['all', 'open', 'busy', 'full'] as StatusFilter[]).map((f) => (
             <button
               key={f}
               onClick={() => setStatusFilter(f)}
-              className={`sort-pill capitalize ${statusFilter === f ? 'active' : ''}`}
+              aria-pressed={statusFilter === f}
+              className="sort-pill capitalize"
             >
               {f === 'all' ? 'All' : statusMeta[f].label}
             </button>
@@ -111,7 +112,8 @@ export default function HomePage() {
             <button
               key={s.key}
               onClick={() => setSortKey(s.key)}
-              className={`sort-pill ${sortKey === s.key ? 'active' : ''}`}
+              aria-pressed={sortKey === s.key}
+              className="sort-pill"
             >
               {s.label}
             </button>
@@ -144,7 +146,7 @@ export default function HomePage() {
             </h3>
 
             {/* Meta */}
-            <div className="space-y-1.5 text-sm text-[#6B7B8A]">
+            <div className="space-y-1.5 text-sm text-[#5C6B78]">
               <span className="flex items-center gap-1.5">
                 <MapPin size={12} className="text-[#B8D4E3]" />
                 {formatDistance((laundry as any)._dist ?? 0)} away
@@ -159,10 +161,10 @@ export default function HomePage() {
             <div className="mt-auto flex items-center justify-between pt-2 border-t border-[#EEF2F5]">
               <span className="text-lg font-black text-[#1A1F24]" style={{ fontFamily: "var(--font-nunito)" }}>
                 {formatCurrency(laundry.price_per_kg)}
-                <span className="text-xs font-normal text-[#A3B0BC]"> /kg</span>
+                <span className="text-xs font-normal text-[#63727F]"> /kg</span>
               </span>
               <span className="flex items-center gap-1 text-xs font-bold text-[#7BA989] opacity-0 transition-opacity group-hover:opacity-100">
-                Book <ArrowRight size={12} />
+                Pesan <ArrowRight size={12} aria-hidden="true" />
               </span>
             </div>
           </Link>
@@ -171,8 +173,12 @@ export default function HomePage() {
 
       {results.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-20 text-center">
-          <Sparkles size={32} className="text-[#B8D4E3]" />
-          <p className="text-[#A3B0BC]">No laundries match this filter</p>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-[#B8D4E3]">
+            <path d="M7 3h10l1.5 4H5.5Z" />
+            <path d="M5.5 7h13l1 13h-15Z" />
+            <path d="M9.5 11.5c1.2 1.4 2.2 2 2.5 2s1.3-.6 2.5-2" />
+          </svg>
+          <p className="text-[#63727F]">No laundries match this filter</p>
         </div>
       )}
     </div>

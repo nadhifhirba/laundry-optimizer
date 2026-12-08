@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -97,25 +97,26 @@ export default function StatusPage() {
 
   if (!hydrated) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-zinc-950/80 p-6 text-zinc-400">
-        Memuat status booking...
+      <div className="panel rise" role="status">
+        <p className="meta">Memuat status booking…</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-white/10 bg-zinc-950/80 p-5 sm:p-6">
+      <section className="panel" aria-labelledby="status-heading">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-orange-300/80">Tracking</p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-white">Status Booking Kamu</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-              Simulasi status lokal: booking baru masuk ke Confirmed, lalu bisa maju sampai Delivered.
+            <p className="eyebrow">Pelacakan</p>
+            <h2 id="status-heading" className="page-title mt-2">Status booking</h2>
+            <p className="meta mt-2 max-w-2xl">
+              Setiap booking baru masuk ke Confirmed, lalu bisa maju satu langkah sampai Delivered.
+              Perubahan hanya tersimpan di browser ini.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-            {bookings.length} booking aktif
+          <div className="panel-soft text-sm font-semibold text-[#1A1F24]">
+            {bookings.length} booking
           </div>
         </div>
 
@@ -127,40 +128,39 @@ export default function StatusPage() {
       </section>
 
       {bookings.length === 0 ? (
-        <div className="rounded-3xl border border-white/10 bg-zinc-950/80 p-6 text-center text-zinc-400">
-          Belum ada booking. Silakan buat booking dari dashboard dulu.
+        <div className="panel text-center">
+          <p className="meta">Belum ada booking. Buat satu dari halaman cari laundry.</p>
+          <Link href="/" className="btn-ghost mt-4">Cari laundry</Link>
         </div>
       ) : (
         <div className="grid gap-4">
           {bookings.map((booking) => (
-            <article key={booking.id} className="rounded-3xl border border-white/10 bg-zinc-950/80 p-5">
+            <article key={'booking-' + booking.id} className="panel">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-200">
-                      {stages[booking.stageIndex]}
-                    </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-300">
+                    <span className="status-badge open">{stages[booking.stageIndex]}</span>
+                    <span className="status-badge" style={{ background: 'rgba(184,212,227,0.22)', color: '#1A1F24' }}>
                       {booking.kg.toFixed(1)} kg
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-300">
+                    <span className="status-badge" style={{ background: 'rgba(123,169,137,0.12)', color: '#3F6350' }}>
                       {formatCurrency(booking.totalPrice)}
                     </span>
                   </div>
 
                   <div>
-                    <h2 className="text-xl font-bold text-white">{booking.laundryName}</h2>
-                    <p className="mt-1 text-sm text-zinc-400">Kode booking: {booking.id}</p>
-                    <p className="mt-1 text-sm text-zinc-500">Catatan: {booking.notes || '-'}</p>
+                    <h3 className="section-title">{booking.laundryName}</h3>
+                    <p className="meta mt-1">Kode booking: {booking.id}</p>
+                    <p className="small mt-1">Catatan: {booking.notes || '-'}</p>
                   </div>
 
-                  <div className="grid gap-2 text-sm text-zinc-400 sm:grid-cols-2">
-                    <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
-                      <Clock3 className="h-4 w-4 text-orange-400" />
+                  <div className="grid gap-2 text-sm text-[#5C6B78] sm:grid-cols-2">
+                    <span className="inline-flex items-center gap-2 rounded-2xl border border-[#EEF2F5] bg-white px-3 py-2">
+                      <Clock3 className="h-4 w-4 text-[#7BA989]" aria-hidden="true" />
                       Pickup: {booking.pickupTime.replace('T', ' ')}
                     </span>
-                    <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
-                      <PackageSearch className="h-4 w-4 text-orange-400" />
+                    <span className="inline-flex items-center gap-2 rounded-2xl border border-[#EEF2F5] bg-white px-3 py-2">
+                      <PackageSearch className="h-4 w-4 text-[#7BA989]" aria-hidden="true" />
                       Delivery: {booking.deliveryTime.replace('T', ' ')}
                     </span>
                   </div>
@@ -170,37 +170,42 @@ export default function StatusPage() {
                   type="button"
                   onClick={() => advanceStatus(booking.id)}
                   disabled={booking.stageIndex >= stages.length - 1}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:bg-zinc-700"
+                  className="btn-primary"
                 >
-                  {booking.stageIndex >= stages.length - 1 ? 'Sudah Delivered' : 'Update Status'}
-                  <RefreshCcw className="h-4 w-4" />
+                  {booking.stageIndex >= stages.length - 1 ? 'Sudah delivered' : 'Update status'}
+                  <RefreshCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-5 overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-4">
-                <div className="grid grid-cols-5 gap-2 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 sm:text-xs">
+              <div className="panel-soft mt-5">
+                <div className="stage-track text-center">
                   {stages.map((stage, index) => {
-                    const active = index <= booking.stageIndex;
+                    const done = index < booking.stageIndex;
                     const current = index === booking.stageIndex;
                     return (
-                      <div key={stage} className="space-y-2">
-                        <div
-                          className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full border ${
-                            active ? 'border-orange-500 bg-orange-500 text-white' : 'border-white/10 bg-zinc-900 text-zinc-600'
-                          }`}
-                        >
-                          {current ? <Check className="h-4 w-4" /> : index + 1}
+                      <div key={'stage-' + stage}>
+                        <div className="stage-dot" data-state={done ? 'done' : current ? 'current' : 'idle'}>
+                          {done ? <Check className="h-4 w-4" aria-hidden="true" /> : index + 1}
                         </div>
-                        <p className={active ? 'text-orange-200' : 'text-zinc-500'}>{stage}</p>
+                        <p className={`mt-2 text-[10px] font-bold uppercase tracking-[0.14em] sm:text-xs ${done || current ? 'text-[#3F6350]' : 'text-[#63727F]'}`}>
+                          {stage}
+                        </p>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-4 h-2 rounded-full bg-zinc-800">
-                  <div
-                    className="h-2 rounded-full bg-orange-500 transition-all"
-                    style={{ width: `${((booking.stageIndex + 1) / stages.length) * 100}%` }}
-                  />
+                <div
+                  className="meter-wrap mt-5"
+                  role="progressbar"
+                  aria-label={`Progres booking ${booking.laundryName}`}
+                  aria-valuemin={1}
+                  aria-valuemax={stages.length}
+                  aria-valuenow={booking.stageIndex + 1}
+                  aria-valuetext={`${stages[booking.stageIndex]} — langkah ${booking.stageIndex + 1} dari ${stages.length}`}
+                >
+                  <div className="meter">
+                    <div className="meter-fill" style={{ width: `${(booking.stageIndex / (stages.length - 1)) * 100}%` }} />
+                  </div>
                 </div>
               </div>
             </article>
@@ -208,11 +213,12 @@ export default function StatusPage() {
         </div>
       )}
 
-      <div className="rounded-3xl border border-white/10 bg-zinc-950/80 p-5 text-sm text-zinc-400">
+      <div className="panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p>Butuh booking baru?</p>
-          <Link href="/" className="inline-flex items-center gap-2 text-orange-300 transition hover:text-orange-200">
-            Buka dashboard <ArrowRight className="h-4 w-4" />
+          <p className="meta">Butuh booking baru?</p>
+          <Link href="/" className="btn-ghost">
+            Buka daftar laundry
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -222,9 +228,9 @@ export default function StatusPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-      <p className="text-xs uppercase tracking-[0.24em] text-zinc-500">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-white">{value}</p>
+    <div className="stat-tile">
+      <p className="eyebrow">{label}</p>
+      <p className="metric mt-2 text-[#1A1F24]">{value}</p>
     </div>
   );
 }

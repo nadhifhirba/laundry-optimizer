@@ -36,6 +36,18 @@ function toDateTimeLocalInput(date: Date) {
   return local.toISOString().slice(0, 16);
 }
 
+function formatStamp(value: string) {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.replace('T', ' ');
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 export default function BookingPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -64,13 +76,13 @@ export default function BookingPage() {
 
   if (!laundry) {
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-zinc-950/80 p-6 text-center">
-        <p className="text-sm uppercase tracking-[0.3em] text-zinc-500">Booking</p>
-        <h1 className="mt-3 text-2xl font-bold text-white">Laundry tidak ditemukan</h1>
-        <p className="mt-2 text-zinc-400">Coba kembali ke dashboard untuk memilih tempat laundry yang aktif.</p>
+      <div className="mx-auto max-w-2xl panel text-center">
+        <p className="text-sm uppercase tracking-[0.3em] text-[#63727F]">Booking</p>
+        <h2 className="page-title mt-3">Laundry tidak ditemukan</h2>
+        <p className="meta mt-2">Coba kembali ke dashboard untuk memilih tempat laundry yang aktif.</p>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white"
+          className="btn-primary mt-6"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Dashboard
@@ -120,9 +132,9 @@ export default function BookingPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="rounded-3xl border border-white/10 bg-zinc-950/80 p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-sm text-zinc-400">
-          <Link href="/" className="inline-flex items-center gap-2 text-orange-300 transition hover:text-orange-200">
+      <section className="panel">
+        <div className="flex items-center gap-2 text-sm text-[#5C6B78]">
+          <Link href="/" className="inline-flex items-center gap-2 text-[#3F6350] transition hover:text-[#1A1F24]">
             <ArrowLeft className="h-4 w-4" />
             Kembali
           </Link>
@@ -131,9 +143,9 @@ export default function BookingPage() {
         </div>
 
         <div className="mt-4 space-y-2">
-          <p className="text-xs uppercase tracking-[0.28em] text-orange-300/80">Siap booking</p>
-          <h1 className="text-3xl font-black tracking-tight text-white">{laundry.name}</h1>
-          <p className="text-sm leading-6 text-zinc-400">{laundry.address}</p>
+          <p className="eyebrow">Siap booking</p>
+          <h2 className="page-title">{laundry.name}</h2>
+          <p className="meta">{laundry.address}</p>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -143,17 +155,18 @@ export default function BookingPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-            <label className="text-sm font-semibold text-white">Berat cucian (kg)</label>
+          <div className="panel-soft">
+            <label className="text-sm font-semibold text-[#1A1F24]">Berat cucian (kg)</label>
             <input
               type="number"
               min="1"
               step="0.5"
+              aria-label="Berat cucian dalam kilogram"
               value={kg}
               onChange={(event) => setKg(Number(event.target.value))}
-              className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3 text-white outline-none ring-0 placeholder:text-zinc-500 focus:border-orange-500/50"
+              className="field mt-2"
             />
-            <p className="mt-2 text-xs text-zinc-500">Gunakan estimasi berat total pakaian kotor kamu.</p>
+            <p className="mt-2 text-xs text-[#63727F]">Gunakan estimasi berat total pakaian kotor kamu.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -161,55 +174,65 @@ export default function BookingPage() {
             <Field label="Waktu delivery" type="datetime-local" value={deliveryTime} onChange={setDeliveryTime} />
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-            <label className="text-sm font-semibold text-white">Catatan khusus</label>
+          <div className="panel-soft">
+            <label className="text-sm font-semibold text-[#1A1F24]">Catatan khusus</label>
             <textarea
               rows={4}
+              aria-label="Catatan khusus"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="Contoh: pisahkan pakaian putih, jangan pakai pewangi kuat"
-              className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3 text-white outline-none placeholder:text-zinc-500 focus:border-orange-500/50"
+              className="field mt-2"
             />
           </div>
 
           {message ? (
-            <div className="rounded-3xl border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100">
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-2xl border border-[#B23A34]/20 bg-[#B23A34]/[0.06] p-4 text-sm text-[#B23A34]">
               {message}
             </div>
           ) : null}
 
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-400"
+            className="btn-primary w-full"
           >
             <CheckCircle2 className="h-4 w-4" />
-            Book Now
+            Simpan booking
           </button>
         </form>
       </section>
 
-      <aside className="space-y-4 rounded-3xl border border-white/10 bg-zinc-950/80 p-5 sm:p-6">
-        <p className="text-xs uppercase tracking-[0.3em] text-zinc-500">Ringkasan harga</p>
-        <div className="rounded-3xl border border-orange-500/20 bg-orange-500/10 p-5">
-          <p className="text-sm text-orange-200">Estimasi total</p>
-          <p className="mt-2 text-4xl font-black text-white">{formatCurrency(totalPrice)}</p>
-          <p className="mt-2 text-sm text-zinc-300">{kg.toFixed(1)} kg × {formatCurrency(laundry.price_per_kg)} / kg</p>
+      <aside className="space-y-4 panel">
+        <p className="eyebrow">Ringkasan harga</p>
+        <div className="rounded-2xl border border-[#B8D4E3] bg-[#F0F5F8] p-5">
+          <p className="text-sm text-[#3F6350]">Estimasi total</p>
+          <p className="metric mt-2 text-[#1A1F24]">{formatCurrency(totalPrice)}</p>
+          <p className="meta mt-2">{kg.toFixed(1)} kg × {formatCurrency(laundry.price_per_kg)} / kg</p>
         </div>
 
-        <div className="space-y-3 rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-zinc-300">
-          <SummaryLine label="Pickup" value={pickupTime ? pickupTime.replace('T', ' ') : '-'} />
-          <SummaryLine label="Delivery" value={deliveryTime ? deliveryTime.replace('T', ' ') : '-'} />
+        <div className="panel-soft space-y-3 text-sm text-[#1A1F24]">
+          <SummaryLine label="Pickup" value={formatStamp(pickupTime)} />
+          <SummaryLine label="Delivery" value={formatStamp(deliveryTime)} />
           <SummaryLine label="Lokasi" value={laundry.name} />
           <SummaryLine label="Status okupansi" value={laundry.status.toUpperCase()} />
         </div>
 
         {savedBooking ? (
-          <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-            <p className="text-sm font-semibold text-emerald-100">Booking tersimpan</p>
-            <p className="mt-1 text-sm text-emerald-50/80">Kode: {savedBooking.id}</p>
+          <div className="rounded-2xl border border-[#7BA989]/30 bg-[#7BA989]/10 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[#1A1F24]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="m8.4 12.2 2.5 2.5 4.7-4.9" />
+              </svg>
+              Booking tersimpan
+            </p>
+            <p className="small mt-1">Kode: {savedBooking.id}</p>
             <Link
               href="/status"
-              className="mt-4 inline-flex w-full items-center justify-center rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white"
+              className="btn-primary mt-4 w-full"
             >
               Lihat Status Booking
             </Link>
@@ -230,12 +253,12 @@ function MiniStat({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-zinc-500">
+    <div className="stat-tile p-3">
+      <div className="flex items-center gap-2 eyebrow">
         {icon}
         {label}
       </div>
-      <p className="mt-2 text-sm font-semibold text-white">{value}</p>
+      <p className="mt-2 text-sm font-semibold text-[#1A1F24]">{value}</p>
     </div>
   );
 }
@@ -252,13 +275,13 @@ function Field({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-      <label className="text-sm font-semibold text-white">{label}</label>
+    <div className="panel-soft">
+      <label className="text-sm font-semibold text-[#1A1F24]">{label}</label>
       <input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-orange-500/50"
+        className="field mt-2"
       />
     </div>
   );
@@ -266,9 +289,9 @@ function Field({
 
 function SummaryLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/5 pb-3 last:border-0 last:pb-0">
-      <span className="text-zinc-500">{label}</span>
-      <span className="text-right font-medium text-white">{value}</span>
+    <div className="flex items-start justify-between gap-4 border-b border-[#EEF2F5] pb-3 last:border-0 last:pb-0">
+      <span className="text-[#63727F]">{label}</span>
+      <span className="text-right font-medium text-[#1A1F24]">{value}</span>
     </div>
   );
 }
