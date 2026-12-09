@@ -37,6 +37,7 @@ export const useLaundryStore = create<LaundryStore>()(
     }),
     {
       name: 'laundry-optimizer-laundries',
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ laundries: state.laundries }),
     },

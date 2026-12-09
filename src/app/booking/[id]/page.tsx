@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams } from 'next/navigation';
+import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
-import { WeighControl } from '@/components/weigh-control';
-import { BOOKINGS_KEY, type BookingRecord } from '@/lib/bookings';
+import { WeighStepper } from '@/components/weigh-control';
+import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
 import { seedLaundries } from '@/lib/seed';
 import { useLaundryStore } from '@/lib/store';
 
@@ -71,12 +72,10 @@ export default function BookingPage() {
 
   if (!laundry) {
     return (
-      <div className="shell" style={{ paddingBlock: 'var(--space-16)' }}>
+      <div className="shell page-pad">
         <h1 className="page-title">Laundry tidak ditemukan</h1>
-        <p className="body-copy" style={{ marginTop: 'var(--space-3)' }}>
-          Daftar yang tersimpan di perangkat ini tidak memuat alamat itu.
-        </p>
-        <Link className="btn" href="/" style={{ marginTop: 'var(--space-6)' }}>
+        <p className="body-copy">Daftar yang tersimpan di perangkat ini tidak memuat alamat itu.</p>
+        <Link className="btn btn-primary" href="/">
           Kembali ke daftar
         </Link>
       </div>
@@ -115,178 +114,134 @@ export default function BookingPage() {
       localStorage.setItem(BOOKINGS_KEY, JSON.stringify([booking, ...existing]));
       bookLaundry(laundry.id, kg);
       setSavedBooking(booking);
-      setMessage('Booking tersimpan di perangkat ini.');
+      setMessage('Pesanan tersimpan di perangkat ini.');
     } catch {
-      setMessage('Booking gagal disimpan. Coba lagi.');
+      setMessage('Pesanan gagal disimpan. Coba lagi.');
     }
   };
 
   return (
-    <div className="shell booking-grid settle">
-      <section className="stack">
-        <div className="stack-tight">
-          <Link className="link-underline" href="/" style={{ alignSelf: 'flex-start' }}>
-            Semua laundry
-          </Link>
-          <h1 className="page-title">{laundry.name}</h1>
-          <p className="meta">{laundry.address}</p>
-        </div>
-
-        <div className="panel" style={{ padding: 'var(--space-6)' }}>
-          <ScaleDial kg={kg} caption="berat cucian untuk booking ini" />
-          <div style={{ marginTop: 'var(--space-6)' }}>
-            <WeighControl kg={kg} onChange={setKg} />
-          </div>
-          <div className="drum" style={{ marginTop: 'var(--space-6)' }}>
-            <span className="drum-currency">Rp</span>
-            <span className="drum-digits">
-              {new Intl.NumberFormat('id-ID').format(totalPrice).split('.').map((group, index) => (
-                <span className="drum-cell" key={'drum-' + index}>
-                  {group}
-                </span>
-              ))}
-            </span>
-            <span className="drum-unit">perkiraan</span>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="stack">
-          <div className="field-set">
-            <label className="field-label" htmlFor="berat">
-              Berat tercatat
-            </label>
-            <div className="split-2">
-              <input
-                id="berat"
-                className="field"
-                type="number"
-                inputMode="decimal"
-                min={1}
-                max={15}
-                step={0.5}
-                value={kg}
-                onChange={(event) => {
-                  const next = Number(event.target.value);
-                  if (Number.isFinite(next)) setKg(Math.min(15, Math.max(1, next)));
-                }}
-              />
-              <p className="field-note" style={{ marginTop: 0 }}>
-                {formatNumber(kg)} kg dikali {formatCurrency(laundry.price_per_kg)} per kg.
-              </p>
-            </div>
-          </div>
-
-          <div className="split-2">
-            <div className="field-set">
-              <label className="field-label" htmlFor="pickup">
-                Waktu jemput
-              </label>
-              <input
-                id="pickup"
-                className="field"
-                type="datetime-local"
-                value={pickupTime}
-                onChange={(event) => setPickupTime(event.target.value)}
-              />
-            </div>
-            <div className="field-set">
-              <label className="field-label" htmlFor="delivery">
-                Waktu antar
-              </label>
-              <input
-                id="delivery"
-                className="field"
-                type="datetime-local"
-                value={deliveryTime}
-                onChange={(event) => setDeliveryTime(event.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="field-set">
-            <label className="field-label" htmlFor="catatan">
-              Catatan
-            </label>
-            <textarea
-              id="catatan"
-              className="field"
-              rows={3}
-              value={notes}
-              placeholder="Pisahkan pakaian putih, tanpa pewangi."
-              onChange={(event) => setNotes(event.target.value)}
-            />
-            <p className="field-note">Kosongkan kalau tidak ada permintaan khusus.</p>
-          </div>
-
-          {message ? (
-            <p className="notice" role="status" aria-live="polite">
-              {message}
+    <>
+      <section className="field-blue" aria-labelledby="judul">
+        <div className="shell booking-top">
+          <div className="booking-id">
+            <Link className="back-link" href="/">
+              Semua laundry
+            </Link>
+            <h1 className="page-title" id="judul">
+              {laundry.name}
+            </h1>
+            <p className="on-blue">{laundry.address}</p>
+            <p className="on-blue">
+              {statusLabel[laundry.status]}, <span className="figure">{laundry.current_load_kg}</span> dari{' '}
+              <span className="figure">{laundry.capacity_kg}</span> kg terisi. Buka {laundry.open_hours}.
             </p>
-          ) : null}
-
-          <button type="submit" className="btn btn-primary">
-            Simpan booking
-          </button>
-        </form>
+          </div>
+          <div className="booking-dial">
+            <ScaleDial kg={kg} onChange={setKg} caption="untuk pesanan ini" />
+          </div>
+          <div className="booking-drum">
+            <WeighStepper kg={kg} onChange={setKg} />
+            <PriceDrum value={totalPrice} label="Perkiraan biaya" />
+            <p className="drum-caption">
+              {formatNumber(kg)} kg x {formatCurrency(laundry.price_per_kg)} per kg
+            </p>
+          </div>
+        </div>
       </section>
 
-      <aside className="stack booking-aside">
-        <div className="receipt">
-          <p className="label">Perkiraan biaya</p>
-          <p className="receipt-total figure" style={{ marginTop: 'var(--space-1)' }}>
-            {formatCurrency(totalPrice)}
-          </p>
+      <section className="sheet">
+        <div className="shell">
+          <form onSubmit={handleSubmit} className="order-form">
+            <div className="form-fields">
+              <div className="split-2">
+                <div className="field-set">
+                  <label className="field-label" htmlFor="pickup">
+                    Waktu jemput
+                  </label>
+                  <input
+                    id="pickup"
+                    className="field"
+                    type="datetime-local"
+                    value={pickupTime}
+                    onChange={(event) => setPickupTime(event.target.value)}
+                  />
+                </div>
+                <div className="field-set">
+                  <label className="field-label" htmlFor="delivery">
+                    Waktu antar
+                  </label>
+                  <input
+                    id="delivery"
+                    className="field"
+                    type="datetime-local"
+                    value={deliveryTime}
+                    onChange={(event) => setDeliveryTime(event.target.value)}
+                  />
+                </div>
+              </div>
 
-          <div className="receipt-top">
-            <div className="receipt-line">
-              <span>Berat</span>
-              <strong>{formatNumber(kg)} kg</strong>
+              <div className="field-set">
+                <label className="field-label" htmlFor="catatan">
+                  Catatan
+                </label>
+                <textarea
+                  id="catatan"
+                  className="field"
+                  rows={3}
+                  value={notes}
+                  placeholder="Pisahkan pakaian putih, tanpa pewangi."
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+                <p className="field-note">Kosongkan kalau tidak ada permintaan khusus.</p>
+              </div>
             </div>
-            <div className="receipt-line">
-              <span>Tarif</span>
-              <strong>{formatCurrency(laundry.price_per_kg)} per kg</strong>
-            </div>
-            <div className="receipt-line">
-              <span>Jemput</span>
-              <strong>{formatStamp(pickupTime)}</strong>
-            </div>
-            <div className="receipt-line">
-              <span>Antar</span>
-              <strong>{formatStamp(deliveryTime)}</strong>
-            </div>
-            <div className="receipt-line">
-              <span>Kapasitas gerai</span>
-              <strong>
-                {statusLabel[laundry.status]}, {laundry.current_load_kg} dari {laundry.capacity_kg} kg
-              </strong>
-            </div>
-            <div className="receipt-line">
-              <span>Jam buka</span>
-              <strong>{laundry.open_hours}</strong>
-            </div>
-          </div>
 
-          <p className="label" style={{ marginTop: 'var(--space-4)' }}>
-            Berat final ditimbang ulang di gerai.
-          </p>
+            <div className="slip">
+              <h2 className="slip-title">Rincian biaya</h2>
+              <dl className="slip-lines">
+                <div>
+                  <dt>Berat</dt>
+                  <dd className="figure">{formatNumber(kg)} kg</dd>
+                </div>
+                <div>
+                  <dt>Tarif</dt>
+                  <dd className="figure">{formatCurrency(laundry.price_per_kg)} per kg</dd>
+                </div>
+                <div>
+                  <dt>Jemput</dt>
+                  <dd className="figure">{formatStamp(pickupTime)}</dd>
+                </div>
+                <div>
+                  <dt>Antar</dt>
+                  <dd className="figure">{formatStamp(deliveryTime)}</dd>
+                </div>
+              </dl>
+              <p className="slip-total">
+                <span>Perkiraan total</span>
+                <strong className="figure">{formatCurrency(totalPrice)}</strong>
+              </p>
+              <p className="field-note">Berat final ditimbang ulang di gerai.</p>
+
+              {message ? (
+                <p className="notice" role="status" aria-live="polite">
+                  {message}
+                </p>
+              ) : null}
+
+              {savedBooking ? (
+                <Link className="btn btn-primary btn-block" href="/status">
+                  Lihat pesanan #{orderNumber(savedBooking.id)}
+                </Link>
+              ) : (
+                <button type="submit" className="btn btn-primary btn-block">
+                  Pesan laundry
+                </button>
+              )}
+            </div>
+          </form>
         </div>
-
-        {savedBooking ? (
-          <div className="receipt">
-            <span className="stamp">Tercatat</span>
-            <p className="ticket-code" style={{ marginTop: 'var(--space-4)' }}>
-              {savedBooking.id}
-            </p>
-            <p className="body-copy" style={{ marginTop: 'var(--space-2)' }}>
-              {formatNumber(savedBooking.kg)} kg untuk {savedBooking.laundryName},{' '}
-              {formatCurrency(savedBooking.totalPrice)}.
-            </p>
-            <Link className="btn btn-primary" href="/status" style={{ marginTop: 'var(--space-4)' }}>
-              Lihat status
-            </Link>
-          </div>
-        ) : null}
-      </aside>
-    </div>
+      </section>
+    </>
   );
 }

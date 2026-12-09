@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { BOOKINGS_KEY, type BookingRecord } from '@/lib/bookings';
+import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
 import { seedLaundries } from '@/lib/seed';
 
 const stages = ['Dikonfirmasi', 'Dijemput', 'Dicuci', 'Siap', 'Diantar'] as const;
@@ -13,24 +13,24 @@ const sampleBookings: BookingRecord[] = [
     laundryId: seedLaundries[1].id,
     laundryName: seedLaundries[1].name,
     kg: 7.5,
-    pickupTime: '2026-05-02T09:00',
-    deliveryTime: '2026-05-02T18:00',
+    pickupTime: '2026-12-09T09:00',
+    deliveryTime: '2026-12-09T18:00',
     notes: 'Pisahkan pakaian kerja.',
-    totalPrice: 75000,
+    totalPrice: Math.round(7.5 * seedLaundries[1].price_per_kg),
     stageIndex: 2,
-    createdAt: '2026-05-02T02:00:00.000Z',
+    createdAt: '2026-12-09T02:00:00.000Z',
   },
   {
     id: 'booking-contoh-2',
     laundryId: seedLaundries[4].id,
     laundryName: seedLaundries[4].name,
     kg: 3,
-    pickupTime: '2026-05-02T11:00',
-    deliveryTime: '2026-05-03T10:00',
+    pickupTime: '2026-12-09T11:00',
+    deliveryTime: '2026-12-10T10:00',
     notes: 'Tanpa pewangi.',
-    totalPrice: 31500,
+    totalPrice: Math.round(3 * seedLaundries[4].price_per_kg),
     stageIndex: 1,
-    createdAt: '2026-05-02T01:15:00.000Z',
+    createdAt: '2026-12-09T01:15:00.000Z',
   },
 ];
 
@@ -97,108 +97,109 @@ export default function StatusPage() {
 
   if (!hydrated) {
     return (
-      <div className="shell" style={{ paddingBlock: 'var(--space-16)' }}>
-        <p className="meta" role="status">
-          Memuat catatan booking…
+      <div className="shell page-pad">
+        <p className="body-copy" role="status">
+          Memuat pesanan…
         </p>
       </div>
     );
   }
 
   return (
-    <div className="shell settle" style={{ paddingBottom: 'var(--space-16)' }}>
-      <div className="page-head">
-        <div className="stack-tight">
-          <h1 className="page-title">Status booking</h1>
-          <p className="meta">Lima tahap, dari dijemput sampai kembali ke rumah.</p>
+    <>
+      <section className="field-blue" aria-labelledby="judul">
+        <div className="shell status-top">
+          <div>
+            <h1 className="page-title" id="judul">
+              Status pesanan
+            </h1>
+            <p className="on-blue">Lima tahap, dari dikonfirmasi sampai cucian kembali ke rumah.</p>
+          </div>
+          <dl className="readouts">
+            <div>
+              <dt>Total berat</dt>
+              <dd className="figure">{formatNumber(stats.totalKg)} kg</dd>
+            </div>
+            <div>
+              <dt>Berjalan</dt>
+              <dd className="figure">{stats.active}</dd>
+            </div>
+            <div>
+              <dt>Selesai</dt>
+              <dd className="figure">{stats.delivered}</dd>
+            </div>
+          </dl>
         </div>
-        <p className="label">{bookings.length} catatan di perangkat ini</p>
-      </div>
+      </section>
 
-      <div className="stats">
-        <div className="stat">
-          <p className="label">Total berat</p>
-          <span className="stat-value figure">{formatNumber(stats.totalKg)} kg</span>
-        </div>
-        <div className="stat">
-          <p className="label">Berjalan</p>
-          <span className="stat-value figure">{stats.active}</span>
-        </div>
-        <div className="stat">
-          <p className="label">Selesai</p>
-          <span className="stat-value figure">{stats.delivered}</span>
-        </div>
-      </div>
-
-      {bookings.length === 0 ? (
-        <div className="panel" style={{ padding: 'var(--space-8)', marginTop: 'var(--space-8)' }}>
-          <p className="body-copy">Belum ada booking di perangkat ini.</p>
-          <Link className="btn" href="/" style={{ marginTop: 'var(--space-4)' }}>
-            Cari laundry
-          </Link>
-        </div>
-      ) : (
-        <div className="tickets">
-          {bookings.map((booking) => {
-            const finished = booking.stageIndex >= stages.length - 1;
-            return (
-              <article className="ticket" key={'booking-' + booking.id}>
-                <div className="ticket-head">
-                  <div className="stack-tight">
-                    <p className="ticket-code">{booking.id}</p>
-                    <h2 className="ticket-name">{booking.laundryName}</h2>
-                    <p className="meta">
-                      {stages[booking.stageIndex]}, {formatNumber(booking.kg)} kg
-                    </p>
-                    <div className="ticket-facts">
-                      <span>Jemput {formatStamp(booking.pickupTime)}</span>
-                      <span>Antar {formatStamp(booking.deliveryTime)}</span>
+      <section className="sheet">
+        <div className="shell">
+          {bookings.length === 0 ? (
+            <div className="empty">
+              <p className="body-copy">Belum ada pesanan di perangkat ini.</p>
+              <Link className="btn btn-primary" href="/">
+                Cari laundry
+              </Link>
+            </div>
+          ) : (
+            <ul className="tickets">
+              {bookings.map((booking) => {
+                const finished = booking.stageIndex >= stages.length - 1;
+                return (
+                  <li className="ticket" key={'booking-' + booking.id}>
+                    <div className="ticket-head">
+                      <div className="ticket-main">
+                        <h2 className="ticket-name">{booking.laundryName}</h2>
+                        <p className="body-copy">
+                          Pesanan <span className="figure">#{orderNumber(booking.id)}</span>,{' '}
+                          <span className="figure">{formatNumber(booking.kg)}</span> kg
+                        </p>
+                        <p className="body-copy">
+                          Jemput {formatStamp(booking.pickupTime)}, antar {formatStamp(booking.deliveryTime)}
+                        </p>
+                      </div>
+                      <div className="ticket-actions">
+                        <p className="ticket-amount figure">{formatCurrency(booking.totalPrice)}</p>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => advanceStatus(booking.id)}
+                          disabled={finished}
+                        >
+                          {finished ? 'Sudah diantar' : `Lanjut: ${stages[booking.stageIndex + 1]}`}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="ticket-actions">
-                    <p className="ticket-amount figure">{formatCurrency(booking.totalPrice)}</p>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-small"
-                      onClick={() => advanceStatus(booking.id)}
-                      disabled={finished}
-                    >
-                      {finished ? 'Sudah diantar' : 'Lanjut tahap'}
-                    </button>
-                  </div>
-                </div>
 
-                <div
-                  className="stages"
-                  role="progressbar"
-                  aria-label={`Tahap ${booking.laundryName}`}
-                  aria-valuemin={1}
-                  aria-valuemax={stages.length}
-                  aria-valuenow={booking.stageIndex + 1}
-                  aria-valuetext={`${stages[booking.stageIndex]}, tahap ${booking.stageIndex + 1} dari ${stages.length}`}
-                >
-                  {stages.map((stage, index) => (
-                    <div
-                      key={'stage-' + stage}
-                      className="stage"
-                      data-state={
-                        index < booking.stageIndex ? 'done' : index === booking.stageIndex ? 'current' : 'idle'
-                      }
-                    >
-                      <span className="stage-mark" aria-hidden="true" />
-                      <span className="stage-name">
-                        {index + 1}. {stage}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                    <ol className="stages" aria-label={`Tahap pesanan ${booking.laundryName}`}>
+                      {stages.map((stage, index) => {
+                        const state =
+                          index < booking.stageIndex ? 'done' : index === booking.stageIndex ? 'current' : 'idle';
+                        return (
+                          <li
+                            key={'stage-' + stage}
+                            className="stage"
+                            data-state={state}
+                            aria-current={state === 'current' ? 'step' : undefined}
+                          >
+                            <span className="stage-mark" aria-hidden="true" />
+                            <span className="stage-name">{stage}</span>
+                            <span className="stage-state">
+                              {state === 'done' ? 'Selesai' : state === 'current' ? 'Sedang berjalan' : 'Menunggu'}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
 
-                <p className="ticket-note">Catatan: {booking.notes || 'tidak ada'}</p>
-              </article>
-            );
-          })}
+                    <p className="body-copy">Catatan: {booking.notes || 'tidak ada'}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-      )}
-    </div>
+      </section>
+    </>
   );
 }

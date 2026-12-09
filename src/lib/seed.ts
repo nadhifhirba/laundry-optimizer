@@ -24,7 +24,7 @@ export const seedLaundries: Laundry[] = [
     price_per_kg: 9000,
     rating: 4.8,
     open_hours: '07.00 - 21.00',
-    status: 'busy',
+    status: 'open',
     lat: -6.2631,
     lng: 106.8142,
   },
@@ -33,7 +33,7 @@ export const seedLaundries: Laundry[] = [
     name: 'Bersih Cepat Kuningan',
     address: 'Jl. HR Rasuna Said Kav. 62, Kuningan, Setiabudi, Jakarta Selatan',
     capacity_kg: 150,
-    current_load_kg: 110,
+    current_load_kg: 128,
     price_per_kg: 10000,
     rating: 4.7,
     open_hours: '06.30 - 22.00',
@@ -59,7 +59,7 @@ export const seedLaundries: Laundry[] = [
     name: 'Cuci Cepat Menteng',
     address: 'Jl. Cikini Raya No. 11, Menteng, Jakarta Pusat',
     capacity_kg: 75,
-    current_load_kg: 72,
+    current_load_kg: 75,
     price_per_kg: 11000,
     rating: 4.9,
     open_hours: '08.00 - 21.30',
@@ -85,7 +85,7 @@ export const seedLaundries: Laundry[] = [
     name: 'KiloPro Rawamangun',
     address: 'Jl. Balai Pustaka Timur No. 7, Rawamangun, Jakarta Timur',
     capacity_kg: 130,
-    current_load_kg: 96,
+    current_load_kg: 108,
     price_per_kg: 8000,
     rating: 4.4,
     open_hours: '07.00 - 21.00',
@@ -120,3 +120,10 @@ export const seedLaundries: Laundry[] = [
     lng: 106.7946,
   },
 ];
+
+export function statusOf(load: number, capacity: number): LaundryStatus {
+  const usage = capacity === 0 ? 0 : load / capacity;
+  if (usage >= 1) return 'full';
+  if (usage >= 0.8) return 'busy';
+  return 'open';
+}

@@ -1,3 +1,8 @@
+'use client';
+
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+
+const MIN_KG = 1;
 const MAX_KG = 15;
 const START_DEG = -120;
 const SWEEP_DEG = 240;
@@ -15,7 +20,6 @@ function pointAt(radius: number, deg: number) {
 
 function arcPath(radius: number, kg: number) {
   const end = angleOf(kg);
-  if (kg <= 0.01) return '';
   const start = pointAt(radius, START_DEG);
   const stop = pointAt(radius, end);
   const largeArc = end - START_DEG > 180 ? 1 : 0;
@@ -27,61 +31,91 @@ const ticks = Array.from({ length: MAX_KG * 2 + 1 }, (_, index) => {
   return { kg, major: Number.isInteger(kg), deg: angleOf(kg) };
 });
 
-export function ScaleDial({ kg, caption }: { kg: number; caption?: string }) {
+type ScaleDialProps = {
+  kg: number;
+  onChange: (kg: number) => void;
+  caption?: string;
+};
+
+export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
+  const ref = useRef<SVGSVGElement>(null);
   const angle = angleOf(kg);
   const display = kg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+  const fromPointer = (event: PointerEvent<SVGSVGElement>) => {
+    const box = ref.current?.getBoundingClientRect();
+    if (!box) return;
+    const dx = event.clientX - (box.left + box.width / 2);
+    const dy = event.clientY - (box.top + box.height / 2);
+    let deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    if (Math.abs(deg) > -START_DEG) deg = deg > 0 ? -START_DEG : START_DEG;
+    const raw = ((deg - START_DEG) / SWEEP_DEG) * MAX_KG;
+    onChange(Math.min(MAX_KG, Math.max(MIN_KG, Math.round(raw * 2) / 2)));
+  };
+
+  const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 0.5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -0.5 : 0;
+    if (!step) return;
+    event.preventDefault();
+    onChange(Math.min(MAX_KG, Math.max(MIN_KG, kg + step)));
+  };
+
   return (
     <svg
+      ref={ref}
       className="dial"
       viewBox="0 0 360 360"
-      role="img"
-      aria-label={`Timbangan menunjukkan ${display} kilogram${caption ? ', ' + caption : ''}`}
+      role="slider"
+      tabIndex={0}
+      aria-label={`Berat cucian${caption ? ', ' + caption : ''}`}
+      aria-valuemin={MIN_KG}
+      aria-valuemax={MAX_KG}
+      aria-valuenow={kg}
+      aria-valuetext={`${display} kilogram`}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        fromPointer(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event);
+      }}
+      onKeyDown={onKey}
     >
-      <circle className="dial-ring" cx={C} cy={C} r={176} />
-      <circle className="dial-face" cx={C} cy={C} r={168} />
+      <circle className="dial-ring" cx={C} cy={C} r={178} />
+      <circle className="dial-face" cx={C} cy={C} r={166} />
+      <path className="dial-track" d={arcPath(150, MAX_KG)} />
+      <path className="dial-arc" d={arcPath(150, kg)} />
 
       {ticks.map((tick) => (
         <line
           key={'tick-' + tick.kg}
           className={tick.major ? 'dial-tick dial-tick-major' : 'dial-tick'}
           x1={C}
-          y1={C - 156}
+          y1={C - 136}
           x2={C}
-          y2={tick.major ? C - 138 : C - 148}
+          y2={tick.major ? C - 116 : C - 126}
           transform={`rotate(${tick.deg} ${C} ${C})`}
         />
       ))}
 
       {ticks
-        .filter((tick) => tick.kg % 2 === 0)
+        .filter((tick) => tick.kg % 3 === 0 && tick.kg > 0)
         .map((tick) => {
-          const p = pointAt(120, tick.deg);
+          const p = pointAt(84, tick.deg);
           return (
-            <text
-              key={'num-' + tick.kg}
-              className={tick.major ? 'dial-num dial-num-major' : 'dial-num'}
-              x={p.x}
-              y={p.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-            >
+            <text key={'num-' + tick.kg} className="dial-num" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle">
               {tick.kg}
             </text>
           );
         })}
 
-      <path className="dial-arc" d={arcPath(158, kg)} />
-
       <g className="dial-needle" style={{ transform: `rotate(${angle}deg)` }}>
-        <line x1={C} y1={C + 30} x2={C} y2={C - 150} />
+        <polygon points={`${C - 6},${C} ${C + 6},${C} ${C},${C - 140}`} />
       </g>
-      <line className="dial-tail" x1={C} y1={C} x2={C} y2={C + 26} />
-      <circle className="dial-hub" cx={C} cy={C} r={9} />
-      <circle className="dial-hub-in" cx={C} cy={C} r={3} />
+      <circle className="dial-hub" cx={C} cy={C} r={14} />
 
-      <rect className="dial-plate" x={104} y={244} width={152} height={48} />
-      <text className="dial-plate-text" x={C} y={268} textAnchor="middle" dominantBaseline="middle">
+      <rect className="dial-plate" x={96} y={246} width={168} height={52} rx={4} />
+      <text className="dial-plate-text" x={C} y={272} textAnchor="middle" dominantBaseline="middle">
         {display} kg
       </text>
     </svg>
