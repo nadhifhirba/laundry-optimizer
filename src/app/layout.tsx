@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Big_Shoulders, Public_Sans } from 'next/font/google';
+import { Unbounded, Public_Sans } from 'next/font/google';
 
 import { SiteNav } from '@/components/site-nav';
 import './globals.css';
 
-const display = Big_Shoulders({
+const display = Unbounded({
   subsets: ['latin'],
-  weight: ['700', '800'],
   variable: '--font-display-face',
   display: 'swap',
 });
@@ -20,7 +19,7 @@ const text = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Laundry Optimizer, timbangan kiloan Jakarta',
+  title: 'Timbang, laundry kiloan Jakarta Pusat',
   description:
     'Timbang cucian, lihat harga tiap laundry di Jakarta Pusat, lalu pesan jemput dan antar.',
 };
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#1f3fc2',
+  themeColor: '#1747c9',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -40,8 +39,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <header className="site-head">
           <div className="shell site-head-inner">
-            <Link href="/" className="wordmark" aria-label="Laundry Optimizer, kembali ke beranda">
-              Laundry Optimizer
+            <Link href="/" className="wordmark" aria-label="Timbang, kembali ke beranda">
+              Timbang<span className="wm-dot" aria-hidden="true" />
             </Link>
             <SiteNav />
           </div>
@@ -51,7 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </main>
         <footer className="site-foot">
           <div className="shell site-foot-inner">
-            <span className="wordmark">Laundry Optimizer</span>
+            <span className="wordmark">Timbang<span className="wm-dot" aria-hidden="true" /></span>
             <span>Data contoh, tersimpan di perangkat ini.</span>
           </div>
         </footer>

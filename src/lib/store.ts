@@ -36,8 +36,8 @@ export const useLaundryStore = create<LaundryStore>()(
       resetLaundries: () => set({ laundries: seedLaundries }),
     }),
     {
-      name: 'laundry-optimizer-laundries',
-      version: 2,
+      name: 'timbang-laundries',
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ laundries: state.laundries }),
     },

@@ -1,12 +1,12 @@
-# Laundry Optimizer
+# Timbang
 
 Weigh a load on the dial, see what every nearby laundry would charge for it, then book the pickup.
 
-![The weighing dial on the home page](public/readme/hero.png)
+![Timbang home page: weighing dial, price drum and laundry list](public/readme/hero.png)
 
 ## What it does
 
-- **Weigh first.** A 0.5 kg slider drives the scale dial and the price drum; every laundry on the page
+- **Weigh first.** Dragging the dial (or the - / + buttons, 0.5 kg steps) drives the price drum; every laundry on the page
   shows its total for that load, and the cheapest open one is named under the dial.
 - **Eight laundries around Jakarta Pusat**, each with price per kilo, distance from the fixed point at
   -6.2088, 106.8456, opening hours, rating, and current load against capacity.
@@ -27,5 +27,6 @@ npm run dev
 
 Open http://localhost:3000. Production check: `npm run build`.
 
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, Zustand. Type is Barlow Condensed over
-JetBrains Mono, loaded through `next/font/google`.
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, Zustand. Cobalt, enamel white and safety
+yellow; type is Unbounded over Public Sans, loaded through `next/font/google`. On touch screens the
+dial only reacts to horizontal drags and taps, so the page still scrolls vertically.

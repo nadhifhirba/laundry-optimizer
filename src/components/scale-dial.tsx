@@ -39,6 +39,7 @@ type ScaleDialProps = {
 
 export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
   const ref = useRef<SVGSVGElement>(null);
+  const moved = useRef(false);
   const angle = angleOf(kg);
   const display = kg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -74,10 +75,16 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
       aria-valuetext={`${display} kilogram`}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
-        fromPointer(event);
+        moved.current = false;
+        if (event.pointerType !== 'touch') fromPointer(event);
       }}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event);
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        moved.current = true;
+        fromPointer(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType === 'touch' && !moved.current) fromPointer(event);
       }}
       onKeyDown={onKey}
     >
@@ -114,8 +121,8 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
       </g>
       <circle className="dial-hub" cx={C} cy={C} r={14} />
 
-      <rect className="dial-plate" x={96} y={246} width={168} height={52} rx={4} />
-      <text className="dial-plate-text" x={C} y={272} textAnchor="middle" dominantBaseline="middle">
+      <rect className="dial-plate" x={96} y={240} width={168} height={46} rx={4} />
+      <text className="dial-plate-text" x={C} y={263} textAnchor="middle" dominantBaseline="middle">
         {display} kg
       </text>
     </svg>

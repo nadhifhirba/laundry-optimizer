@@ -1,4 +1,4 @@
-export const BOOKINGS_KEY = 'laundry-optimizer-bookings';
+export const BOOKINGS_KEY = 'timbang-pesanan-v3';
 
 export type BookingRecord = {
   id: string;
