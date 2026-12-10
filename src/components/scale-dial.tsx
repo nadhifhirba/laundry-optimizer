@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { MAX_KG, MIN_KG, formatNumber } from '@/lib/format';
 
-const MIN_KG = 1;
-const MAX_KG = 15;
 const START_DEG = -120;
 const SWEEP_DEG = 240;
 const C = 180;
@@ -41,7 +40,7 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
   const ref = useRef<SVGSVGElement>(null);
   const moved = useRef(false);
   const angle = angleOf(kg);
-  const display = kg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const display = formatNumber(kg);
 
   const fromPointer = (event: PointerEvent<SVGSVGElement>) => {
     const box = ref.current?.getBoundingClientRect();
@@ -55,10 +54,11 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
   };
 
   const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 0.5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -0.5 : 0;
-    if (!step) return;
+    const up = event.key === 'ArrowRight' || event.key === 'ArrowUp';
+    const down = event.key === 'ArrowLeft' || event.key === 'ArrowDown';
+    if (!up && !down) return;
     event.preventDefault();
-    onChange(Math.min(MAX_KG, Math.max(MIN_KG, kg + step)));
+    onChange(Math.min(MAX_KG, Math.max(MIN_KG, kg + (up ? 0.5 : -0.5))));
   };
 
   return (

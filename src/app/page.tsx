@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
+import { useWeight } from '@/components/use-weight';
 import { WeighStepper } from '@/components/weigh-control';
+import { formatDistance, formatHours, formatKg, formatRupiah } from '@/lib/format';
 import { useLaundryStore } from '@/lib/store';
 import type { Laundry } from '@/lib/seed';
 
@@ -42,25 +44,10 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-function formatCurrency(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
-}
-
-function formatKg(v: number) {
-  return v.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-function formatDistance(v: number) {
-  return v < 1 ? `${(v * 1000).toFixed(0)} m` : `${v.toFixed(1).replace('.', ',')} km`;
-}
-
 export default function HomePage() {
   const laundries = useLaundryStore((s) => s.laundries);
-  const [kg, setKg] = useState(6.5);
+  const weight = useWeight(6.5);
+  const kg = weight.shown;
   const [sortKey, setSortKey] = useState<SortKey>('price');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
@@ -94,38 +81,58 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="field-blue" aria-labelledby="judul">
-        <div className="shell hero settle">
-        <div className="hero-copy">
-          <h1 className="headline" id="judul">
-            Timbang dulu, baru pilih.
-          </h1>
-          <p className="lede">Putar jarum atau tekan tombol berat. Harga tiap laundry ikut berubah.</p>
-          <WeighStepper kg={kg} onChange={setKg} />
+      <section className="floor" aria-labelledby="judul">
+        <h1 className="floor-title" id="judul">
+          Timbang dulu, baru&nbsp;pilih.
+        </h1>
+
+        <div className="floor-weigh">
+          <WeighStepper
+            id="berat"
+            text={weight.text}
+            shown={weight.shown}
+            error={weight.error}
+            onText={weight.setText}
+            onStep={weight.setKg}
+          />
         </div>
 
-        <div className="hero-dial">
-          <ScaleDial kg={kg} onChange={setKg} />
-        </div>
+        <div className="rig">
+          <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
+            <ScaleDial kg={kg} onChange={weight.setKg} />
+          </div>
 
-        <div className="hero-price">
-          {cheapest ? (
-            <>
-              <PriceDrum
-                value={cheapest.laundry.price_per_kg * kg}
-                label={`Harga termurah untuk ${formatKg(kg)} kilogram`}
-              />
-              <p className="drum-caption">
-                Termurah untuk {formatKg(kg)} kg di <strong>{cheapest.laundry.name}</strong>
-              </p>
-              <Link className="btn btn-primary" href={`/booking/${cheapest.laundry.id}?kg=${kg}`}>
-                Pesan di sini
-              </Link>
-            </>
-          ) : (
-            <p className="drum-caption">Semua laundry penuh sekarang.</p>
-          )}
-        </div>
+          <div className="plate settle">
+            {cheapest ? (
+              <>
+                <PriceDrum
+                  value={cheapest.laundry.price_per_kg * kg}
+                  label={`Perkiraan harga termurah untuk ${formatKg(kg)}`}
+                  stale={!weight.valid}
+                />
+                <p className="plate-caption">
+                  Perkiraan harga termurah untuk {formatKg(kg)}, di{' '}
+                  <strong>{cheapest.laundry.name}</strong>
+                </p>
+                {weight.valid ? (
+                  <Link className="btn btn-primary" href={`/booking/${cheapest.laundry.id}?kg=${kg}`}>
+                    Pesan di sini
+                  </Link>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-primary" disabled aria-describedby="alasan">
+                      Pesan di sini
+                    </button>
+                    <p className="plate-reason" id="alasan">
+                      Belum bisa dipesan: {weight.error?.replace(/\.$/, '').toLowerCase()}.
+                    </p>
+                  </>
+                )}
+              </>
+            ) : (
+              <p className="plate-caption">Semua laundry penuh sekarang.</p>
+            )}
+          </div>
         </div>
       </section>
 
@@ -143,7 +150,7 @@ export default function HomePage() {
                 <div className="chips" role="group" aria-labelledby="saring-label">
                   {filters.map((f) => (
                     <button
-                      key={f.key}
+                      key={'filter-' + f.key}
                       type="button"
                       className="chip"
                       aria-pressed={statusFilter === f.key}
@@ -161,7 +168,7 @@ export default function HomePage() {
                 <div className="segments" role="group" aria-labelledby="urut-label">
                   {sorts.map((s) => (
                     <button
-                      key={s.key}
+                      key={'sort-' + s.key}
                       type="button"
                       className="segment"
                       aria-pressed={sortKey === s.key}
@@ -177,7 +184,7 @@ export default function HomePage() {
 
           {results.length === 0 ? (
             <div className="empty">
-              <p className="body-copy">Tidak ada laundry dengan kapasitas itu sekarang.</p>
+              <p className="body-copy">Tidak ada laundry dengan status itu sekarang.</p>
               <button type="button" className="btn btn-small" onClick={() => setStatusFilter('all')}>
                 Tampilkan semua
               </button>
@@ -190,14 +197,18 @@ export default function HomePage() {
                 const isFull = laundry.status === 'full';
                 const isCheapest = cheapest?.laundry.id === laundry.id;
                 return (
-                  <li className="row" key={laundry.id} data-full={isFull ? 'true' : undefined}>
+                  <li className="row" key={'laundry-' + laundry.id} data-full={isFull ? 'true' : undefined}>
                     <div className="row-name">
                       <h3>
-                        {isFull ? laundry.name : <Link href={`/booking/${laundry.id}?kg=${kg}`}>{laundry.name}</Link>}
-                        {isCheapest ? <span className="tag">Termurah</span> : null}
+                        {isFull ? (
+                          laundry.name
+                        ) : (
+                          <Link href={`/booking/${laundry.id}?kg=${kg}`}>{laundry.name}</Link>
+                        )}
                       </h3>
-                      <p>
-                        {formatDistance(dist)}, buka {laundry.open_hours}, rating{' '}
+                      {isCheapest ? <p className="mark">Termurah</p> : null}
+                      <p className="row-meta">
+                        {formatDistance(dist)}, buka {formatHours(laundry.open_hours)}, rating{' '}
                         <span className="figure">{laundry.rating.toFixed(1).replace('.', ',')}</span>
                       </p>
                     </div>
@@ -213,29 +224,27 @@ export default function HomePage() {
                           style={{ ['--load' as string]: `${usage}%` }}
                         />
                       </span>
-                      <p className="load-text">
+                      <p className="row-meta">
                         <span className="figure">{laundry.current_load_kg}</span> dari{' '}
-                        <span className="figure">{laundry.capacity_kg}</span> kg terisi
+                        <span className="figure">{laundry.capacity_kg}</span>&nbsp;kg terisi
                       </p>
                     </div>
 
                     <div className="row-price">
-                      <span className="price figure">{formatCurrency(laundry.price_per_kg * kg)}</span>
-                      <span className="per-kg">{formatCurrency(laundry.price_per_kg)} per kg</span>
+                      <span className="price figure">{formatRupiah(laundry.price_per_kg * kg)}</span>
+                      <span className="row-meta">Tarif {formatRupiah(laundry.price_per_kg)} per&nbsp;kg</span>
                     </div>
 
                     <div className="row-action">
                       {isFull ? (
-                        <span className="btn btn-primary" aria-disabled="true">
-                          Penuh
-                        </span>
+                        <span className="row-closed">Penuh</span>
                       ) : (
                         <Link
                           className="btn btn-primary"
                           href={`/booking/${laundry.id}?kg=${kg}`}
-                          aria-label={`Pilih ${laundry.name}`}
+                          aria-label={`Pesan di ${laundry.name}`}
                         >
-                          Pilih
+                          Pesan
                         </Link>
                       )}
                     </div>
@@ -244,6 +253,7 @@ export default function HomePage() {
               })}
             </ul>
           )}
+          <p className="data-note">Data contoh, tersimpan di perangkat ini.</p>
         </div>
       </section>
     </>

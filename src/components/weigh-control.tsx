@@ -1,41 +1,64 @@
 'use client';
 
+import { MAX_KG, MIN_KG } from '@/lib/format';
+
 type WeighStepperProps = {
-  kg: number;
-  onChange: (kg: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
+  id: string;
+  text: string;
+  shown: number;
+  error: string | null;
+  onText: (text: string) => void;
+  onStep: (kg: number) => void;
 };
 
-export function WeighStepper({ kg, onChange, min = 1, max = 15, step = 0.5 }: WeighStepperProps) {
-  const clamp = (value: number) => Math.min(max, Math.max(min, Math.round(value * 2) / 2));
-  const display = kg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
+export function WeighStepper({ id, text, shown, error, onText, onStep }: WeighStepperProps) {
+  const errorId = `${id}-error`;
   return (
-    <div className="stepper" role="group" aria-label="Berat cucian">
-      <button
-        type="button"
-        className="stepper-btn"
-        onClick={() => onChange(clamp(kg - step))}
-        disabled={kg <= min}
-        aria-label="Kurangi setengah kilogram"
-      >
-        −
-      </button>
-      <output className="stepper-value figure" aria-live="polite">
-        {display}
-        <span> kg</span>
-      </output>
-      <button
-        type="button"
-        className="stepper-btn"
-        onClick={() => onChange(clamp(kg + step))}
-        disabled={kg >= max}
-        aria-label="Tambah setengah kilogram"
-      >
-        +
-      </button>
+    <div className="weigh">
+      <label className="weigh-label" htmlFor={id}>
+        Berat cucian
+      </label>
+      <div className="stepper" role="group" aria-label="Atur berat cucian">
+        <button
+          type="button"
+          className="stepper-btn"
+          onClick={() => onStep(shown - 0.5)}
+          disabled={shown <= MIN_KG}
+          aria-label="Kurangi setengah kilogram"
+        >
+          −
+        </button>
+        <span className="stepper-field" data-invalid={error ? 'true' : undefined}>
+          <input
+            id={id}
+            className="stepper-input figure"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={text}
+            onChange={(event) => onText(event.target.value)}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? errorId : undefined}
+          />
+          <span className="stepper-unit" aria-hidden="true">
+            kg
+          </span>
+        </span>
+        <button
+          type="button"
+          className="stepper-btn"
+          onClick={() => onStep(shown + 0.5)}
+          disabled={shown >= MAX_KG}
+          aria-label="Tambah setengah kilogram"
+        >
+          +
+        </button>
+      </div>
+      {error ? (
+        <p className="field-error" id={errorId} role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

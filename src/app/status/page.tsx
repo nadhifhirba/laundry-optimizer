@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
+import { formatKg, formatRupiah, formatStamp } from '@/lib/format';
 import { seedLaundries } from '@/lib/seed';
 
 const stages = ['Dikonfirmasi', 'Dijemput', 'Dicuci', 'Siap', 'Diantar'] as const;
@@ -13,54 +14,31 @@ const sampleBookings: BookingRecord[] = [
     laundryId: seedLaundries[1].id,
     laundryName: seedLaundries[1].name,
     kg: 7.5,
-    pickupTime: '2026-12-09T09:00',
-    deliveryTime: '2026-12-09T18:00',
+    pickupTime: '2026-12-10T08:00',
+    deliveryTime: '2026-12-10T18:00',
     notes: 'Pisahkan pakaian kerja.',
     totalPrice: Math.round(7.5 * seedLaundries[1].price_per_kg),
     stageIndex: 2,
-    createdAt: '2026-12-09T02:00:00.000Z',
+    createdAt: '2026-12-09T20:00:00.000Z',
   },
   {
     id: 'booking-contoh-2',
     laundryId: seedLaundries[4].id,
     laundryName: seedLaundries[4].name,
     kg: 3,
-    pickupTime: '2026-12-09T11:00',
-    deliveryTime: '2026-12-10T10:00',
+    pickupTime: '2026-12-10T11:00',
+    deliveryTime: '2026-12-11T10:00',
     notes: 'Tanpa pewangi.',
     totalPrice: Math.round(3 * seedLaundries[4].price_per_kg),
     stageIndex: 1,
-    createdAt: '2026-12-09T01:15:00.000Z',
+    createdAt: '2026-12-10T01:15:00.000Z',
   },
 ];
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatNumber(value: number) {
-  return value.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-function formatStamp(value: string) {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.replace('T', ' ');
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
 
 export default function StatusPage() {
   const [hydrated, setHydrated] = useState(false);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   useEffect(() => {
     setHydrated(true);
@@ -83,16 +61,26 @@ export default function StatusPage() {
     return { totalKg, delivered, active: bookings.length - delivered };
   }, [bookings]);
 
+  const save = (updated: BookingRecord[]) => {
+    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
+    return updated;
+  };
+
   const advanceStatus = (bookingId: string) => {
-    setBookings((current) => {
-      const updated = current.map((booking) =>
-        booking.id === bookingId
-          ? { ...booking, stageIndex: Math.min(booking.stageIndex + 1, stages.length - 1) }
-          : booking,
-      );
-      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
-      return updated;
-    });
+    setBookings((current) =>
+      save(
+        current.map((booking) =>
+          booking.id === bookingId
+            ? { ...booking, stageIndex: Math.min(booking.stageIndex + 1, stages.length - 1) }
+            : booking,
+        ),
+      ),
+    );
+  };
+
+  const cancelOrder = (bookingId: string) => {
+    setBookings((current) => save(current.filter((booking) => booking.id !== bookingId)));
+    setConfirming(null);
   };
 
   if (!hydrated) {
@@ -107,18 +95,18 @@ export default function StatusPage() {
 
   return (
     <>
-      <section className="field-blue" aria-labelledby="judul">
-        <div className="shell status-top">
+      <section className="floor floor-status" aria-labelledby="judul">
+        <div className="status-top">
           <div>
             <h1 className="page-title" id="judul">
-              Status pesanan
+              Pesanan
             </h1>
             <p className="on-blue">Lima tahap, dari dikonfirmasi sampai cucian kembali ke rumah.</p>
           </div>
           <dl className="readouts">
             <div>
               <dt>Total berat</dt>
-              <dd className="figure">{formatNumber(stats.totalKg)} kg</dd>
+              <dd className="figure">{formatKg(stats.totalKg)}</dd>
             </div>
             <div>
               <dt>Berjalan</dt>
@@ -145,6 +133,7 @@ export default function StatusPage() {
             <ul className="tickets">
               {bookings.map((booking) => {
                 const finished = booking.stageIndex >= stages.length - 1;
+                const asking = confirming === booking.id;
                 return (
                   <li className="ticket" key={'booking-' + booking.id}>
                     <div className="ticket-head">
@@ -152,22 +141,29 @@ export default function StatusPage() {
                         <h2 className="ticket-name">{booking.laundryName}</h2>
                         <p className="body-copy">
                           Pesanan <span className="figure">#{orderNumber(booking.id)}</span>,{' '}
-                          <span className="figure">{formatNumber(booking.kg)}</span> kg
+                          <span className="figure">{formatKg(booking.kg)}</span>
                         </p>
                         <p className="body-copy">
-                          Jemput {formatStamp(booking.pickupTime)}, antar {formatStamp(booking.deliveryTime)}
+                          Jemput <span className="figure">{formatStamp(booking.pickupTime)}</span>, antar{' '}
+                          <span className="figure">{formatStamp(booking.deliveryTime)}</span>
                         </p>
                       </div>
                       <div className="ticket-actions">
-                        <p className="ticket-amount figure">{formatCurrency(booking.totalPrice)}</p>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => advanceStatus(booking.id)}
-                          disabled={finished}
-                        >
-                          {finished ? 'Sudah diantar' : `Lanjut: ${stages[booking.stageIndex + 1]}`}
-                        </button>
+                        <p className="ticket-amount">
+                          <span className="ticket-amount-label">Perkiraan harga</span>
+                          <span className="figure">{formatRupiah(booking.totalPrice)}</span>
+                        </p>
+                        {finished ? (
+                          <p className="row-closed">Sudah diantar</p>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => advanceStatus(booking.id)}
+                          >
+                            Lanjut: {stages[booking.stageIndex + 1]}
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -182,7 +178,6 @@ export default function StatusPage() {
                             data-state={state}
                             aria-current={state === 'current' ? 'step' : undefined}
                           >
-                            <span className="stage-mark" aria-hidden="true" />
                             <span className="stage-name">{stage}</span>
                             <span className="stage-state">
                               {state === 'done' ? 'Selesai' : state === 'current' ? 'Sedang berjalan' : 'Menunggu'}
@@ -192,7 +187,27 @@ export default function StatusPage() {
                       })}
                     </ol>
 
-                    <p className="body-copy">Catatan: {booking.notes || 'tidak ada'}</p>
+                    <div className="ticket-foot">
+                      <p className="body-copy">Catatan: {booking.notes || 'tidak ada'}</p>
+                      {finished ? null : asking ? (
+                        <div className="confirm" role="alertdialog" aria-label="Konfirmasi batalkan pesanan">
+                          <p className="confirm-text">
+                            Batalkan pesanan <span className="figure">#{orderNumber(booking.id)}</span>? Tidak bisa
+                            dikembalikan.
+                          </p>
+                          <button type="button" className="btn btn-danger" onClick={() => cancelOrder(booking.id)}>
+                            Ya, batalkan
+                          </button>
+                          <button type="button" className="btn" onClick={() => setConfirming(null)}>
+                            Tidak jadi
+                          </button>
+                        </div>
+                      ) : (
+                        <button type="button" className="btn btn-danger-quiet" onClick={() => setConfirming(booking.id)}>
+                          Batalkan pesanan
+                        </button>
+                      )}
+                    </div>
                   </li>
                 );
               })}
