@@ -1,8 +1,18 @@
 export type LaundryStatus = 'open' | 'busy' | 'full';
+export type Area = 'Jakarta Pusat' | 'Jakarta Selatan' | 'Jakarta Timur' | 'Jakarta Utara';
+
+export const areas: { name: Area; lat: number; lng: number }[] = [
+  { name: 'Jakarta Pusat', lat: -6.1805, lng: 106.8284 },
+  { name: 'Jakarta Selatan', lat: -6.2615, lng: 106.8106 },
+  { name: 'Jakarta Timur', lat: -6.225, lng: 106.9004 },
+  { name: 'Jakarta Utara', lat: -6.1384, lng: 106.8636 },
+];
 
 export interface Laundry {
   id: string;
   name: string;
+  short: string;
+  area: Area;
   address: string;
   capacity_kg: number;
   current_load_kg: number;
@@ -12,11 +22,16 @@ export interface Laundry {
   status: LaundryStatus;
   lat: number;
   lng: number;
+  regular_hours: number;
+  express: { hours: number; surcharge: number } | null;
+  pickup_fee: number;
 }
 
 export const seedLaundries: Laundry[] = [
   {
     id: 'kilo-kilat-kemang',
+    short: 'Kilo Kilat',
+    area: 'Jakarta Selatan',
     name: 'Kilo Kilat Kemang',
     address: 'Jl. Kemang Raya No. 21, Bangka, Mampang Prapatan, Jakarta Selatan',
     capacity_kg: 120,
@@ -27,9 +42,14 @@ export const seedLaundries: Laundry[] = [
     status: 'open',
     lat: -6.2631,
     lng: 106.8142,
+    regular_hours: 48,
+    express: { hours: 24, surcharge: 3000 },
+    pickup_fee: 0,
   },
   {
     id: 'bersih-cepat-kuningan',
+    short: 'Bersih Cepat',
+    area: 'Jakarta Selatan',
     name: 'Bersih Cepat Kuningan',
     address: 'Jl. HR Rasuna Said Kav. 62, Kuningan, Setiabudi, Jakarta Selatan',
     capacity_kg: 150,
@@ -40,9 +60,14 @@ export const seedLaundries: Laundry[] = [
     status: 'busy',
     lat: -6.2244,
     lng: 106.8307,
+    regular_hours: 48,
+    express: { hours: 12, surcharge: 4000 },
+    pickup_fee: 5000,
   },
   {
     id: 'freshfold-tebet',
+    short: 'FreshFold',
+    area: 'Jakarta Selatan',
     name: 'FreshFold Tebet',
     address: 'Jl. Tebet Barat Dalam I No. 14, Tebet Barat, Jakarta Selatan',
     capacity_kg: 90,
@@ -53,9 +78,14 @@ export const seedLaundries: Laundry[] = [
     status: 'open',
     lat: -6.2388,
     lng: 106.8495,
+    regular_hours: 72,
+    express: null,
+    pickup_fee: 0,
   },
   {
     id: 'cuci-cepat-menteng',
+    short: 'Cuci Cepat',
+    area: 'Jakarta Pusat',
     name: 'Cuci Cepat Menteng',
     address: 'Jl. Cikini Raya No. 11, Menteng, Jakarta Pusat',
     capacity_kg: 75,
@@ -66,9 +96,14 @@ export const seedLaundries: Laundry[] = [
     status: 'full',
     lat: -6.1937,
     lng: 106.8417,
+    regular_hours: 48,
+    express: { hours: 24, surcharge: 3000 },
+    pickup_fee: 0,
   },
   {
     id: 'nova-senayan',
+    short: 'Nova',
+    area: 'Jakarta Pusat',
     name: 'Nova Laundry Senayan',
     address: 'Jl. Asia Afrika No. 8, Gelora, Tanah Abang, Jakarta Pusat',
     capacity_kg: 180,
@@ -79,9 +114,14 @@ export const seedLaundries: Laundry[] = [
     status: 'open',
     lat: -6.2252,
     lng: 106.7979,
+    regular_hours: 48,
+    express: { hours: 24, surcharge: 2500 },
+    pickup_fee: 0,
   },
   {
     id: 'kilopro-rawamangun',
+    short: 'KiloPro',
+    area: 'Jakarta Timur',
     name: 'KiloPro Rawamangun',
     address: 'Jl. Balai Pustaka Timur No. 7, Rawamangun, Jakarta Timur',
     capacity_kg: 130,
@@ -92,9 +132,14 @@ export const seedLaundries: Laundry[] = [
     status: 'busy',
     lat: -6.1993,
     lng: 106.8884,
+    regular_hours: 72,
+    express: null,
+    pickup_fee: 5000,
   },
   {
     id: 'lintas-bersih-pluit',
+    short: 'Lintas Bersih',
+    area: 'Jakarta Utara',
     name: 'Lintas Bersih Pluit',
     address: 'Jl. Pluit Karang Utara No. 39, Penjaringan, Jakarta Utara',
     capacity_kg: 100,
@@ -105,9 +150,14 @@ export const seedLaundries: Laundry[] = [
     status: 'open',
     lat: -6.1269,
     lng: 106.8008,
+    regular_hours: 48,
+    express: { hours: 24, surcharge: 3000 },
+    pickup_fee: 0,
   },
   {
     id: 'oasis-cuci-cipete',
+    short: 'Oasis',
+    area: 'Jakarta Selatan',
     name: 'Oasis Cuci Cipete',
     address: 'Jl. Cipete Raya No. 63, Cipete Selatan, Jakarta Selatan',
     capacity_kg: 110,
@@ -118,6 +168,81 @@ export const seedLaundries: Laundry[] = [
     status: 'busy',
     lat: -6.2864,
     lng: 106.7946,
+    regular_hours: 48,
+    express: null,
+    pickup_fee: 4000,
+  },
+  {
+    id: 'rapi-kilo-kemayoran',
+    name: 'Rapi Kilo Kemayoran',
+    short: 'Rapi Kilo',
+    area: 'Jakarta Pusat',
+    address: 'Jl. Garuda No. 40, Gunung Sahari Selatan, Kemayoran, Jakarta Pusat',
+    capacity_kg: 100,
+    current_load_kg: 36,
+    price_per_kg: 8500,
+    rating: 4.6,
+    open_hours: '07.00 - 21.00',
+    status: 'open',
+    lat: -6.1645,
+    lng: 106.8452,
+    regular_hours: 48,
+    express: { hours: 24, surcharge: 3000 },
+    pickup_fee: 0,
+  },
+  {
+    id: 'wangi-gambir',
+    name: 'Wangi Gambir',
+    short: 'Wangi',
+    area: 'Jakarta Pusat',
+    address: 'Jl. Batu Tulis Raya No. 18, Kebon Kelapa, Gambir, Jakarta Pusat',
+    capacity_kg: 80,
+    current_load_kg: 70,
+    price_per_kg: 9000,
+    rating: 4.5,
+    open_hours: '06.30 - 21.00',
+    status: 'busy',
+    lat: -6.17,
+    lng: 106.827,
+    regular_hours: 48,
+    express: { hours: 12, surcharge: 4000 },
+    pickup_fee: 0,
+  },
+  {
+    id: 'bersih-petojo',
+    name: 'Bersih Petojo',
+    short: 'Bersih Petojo',
+    area: 'Jakarta Pusat',
+    address: 'Jl. Petojo VIJ I No. 5, Cideng, Gambir, Jakarta Pusat',
+    capacity_kg: 120,
+    current_load_kg: 30,
+    price_per_kg: 8800,
+    rating: 4.2,
+    open_hours: '08.00 - 20.00',
+    status: 'open',
+    lat: -6.1735,
+    lng: 106.8135,
+    regular_hours: 72,
+    express: null,
+    pickup_fee: 5000,
+  },
+  {
+    id: 'senen-kilat',
+    name: 'Senen Kilat',
+    short: 'Senen Kilat',
+    area: 'Jakarta Pusat',
+    address: 'Jl. Kramat Raya No. 96, Kenari, Senen, Jakarta Pusat',
+    capacity_kg: 90,
+    current_load_kg: 86,
+    price_per_kg: 7900,
+    rating: 4.1,
+    open_hours: '07.00 - 22.00',
+    status: 'busy',
+    lat: -6.1905,
+    lng: 106.8445,
+    regular_hours: 48,
+    express: null,
+    pickup_fee: 0,
   },
 ];
 

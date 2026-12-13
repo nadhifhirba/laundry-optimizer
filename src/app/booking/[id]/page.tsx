@@ -3,55 +3,45 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams } from 'next/navigation';
+import { LoadGauge } from '@/components/load-gauge';
 import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
 import { WeighStepper } from '@/components/weigh-control';
 import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
 import { formatHours, formatKg, formatRupiah, formatStamp } from '@/lib/format';
-import { seedLaundries } from '@/lib/seed';
+import { fits, formatTurnaround, openWindow, remainingKg, statusLabel } from '@/lib/laundry';
 import { useLaundryStore } from '@/lib/store';
 
 const NOTE_LIMIT = 200;
-const MAX_DAYS_AHEAD = 7;
+const LEAD_MINUTES = 60;
+const DAY_NAMES = ['Hari ini', 'Besok', 'Lusa'];
 
-function toDateTimeLocalInput(date: Date) {
-  const offset = date.getTimezoneOffset();
-  const local = new Date(date.getTime() - offset * 60_000);
-  return local.toISOString().slice(0, 16);
+type Service = 'reguler' | 'express';
+
+function pad(n: number) {
+  return String(n).padStart(2, '0');
 }
 
-function validateTimes(pickup: string, delivery: string) {
-  const errors: { pickup: string | null; delivery: string | null } = { pickup: null, delivery: null };
-  const now = Date.now();
-  const p = pickup ? new Date(pickup).getTime() : NaN;
-  const d = delivery ? new Date(delivery).getTime() : NaN;
-
-  if (!pickup) errors.pickup = 'Isi waktu jemput.';
-  else if (Number.isNaN(p)) errors.pickup = 'Format waktu jemput tidak dikenali.';
-  else if (p < now - 5 * 60_000) errors.pickup = 'Waktu jemput sudah lewat. Pilih waktu berikutnya.';
-  else if (p > now + MAX_DAYS_AHEAD * 86_400_000)
-    errors.pickup = `Jemput paling lambat ${MAX_DAYS_AHEAD} hari dari sekarang.`;
-
-  if (!delivery) errors.delivery = 'Isi waktu antar.';
-  else if (Number.isNaN(d)) errors.delivery = 'Format waktu antar tidak dikenali.';
-  else if (!errors.pickup && d <= p) errors.delivery = 'Waktu antar harus setelah waktu jemput.';
-  else if (d > now + (MAX_DAYS_AHEAD + 3) * 86_400_000)
-    errors.delivery = 'Waktu antar terlalu jauh. Pilih paling lambat 10 hari dari sekarang.';
-
-  return errors;
+function localStamp(date: Date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes(),
+  )}`;
 }
 
-const statusLabel = { open: 'Tersedia', busy: 'Ramai', full: 'Penuh' } as const;
+const dayFormat = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function BookingPage() {
   const params = useParams<{ id: string }>();
+  const laundries = useLaundryStore((state) => state.laundries);
   const bookLaundry = useLaundryStore((state) => state.bookLaundry);
-  const laundry = useMemo(() => seedLaundries.find((item) => item.id === params.id), [params.id]);
+  const laundry = useMemo(() => laundries.find((item) => item.id === params.id), [laundries, params.id]);
 
   const weight = useWeight(5);
-  const [pickupTime, setPickupTime] = useState('');
-  const [deliveryTime, setDeliveryTime] = useState('');
+  const [now, setNow] = useState<number | null>(null);
+  const [service, setService] = useState<Service>('reguler');
+  const [day, setDay] = useState(0);
+  const [slot, setSlot] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [savedBooking, setSavedBooking] = useState<BookingRecord | null>(null);
@@ -59,22 +49,42 @@ export default function BookingPage() {
   const { setKg } = weight;
 
   useEffect(() => {
-    const now = new Date();
-    setPickupTime(toDateTimeLocalInput(new Date(now.getTime() + 2 * 60 * 60 * 1000)));
-    setDeliveryTime(toDateTimeLocalInput(new Date(now.getTime() + 24 * 60 * 60 * 1000)));
-
+    setNow(Date.now());
     const fromUrl = Number(new URLSearchParams(window.location.search).get('kg'));
     if (Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 15) setKg(fromUrl);
   }, [setKg]);
 
-  const kg = weight.shown;
-  const totalPrice = laundry ? Math.round(kg * laundry.price_per_kg) : 0;
-  const timeErrors = validateTimes(pickupTime, deliveryTime);
-  const noteError = notes.length > NOTE_LIMIT ? `Catatan terlalu panjang, maksimal ${NOTE_LIMIT} huruf.` : null;
-  const blocker = !weight.valid
-    ? weight.error
-    : timeErrors.pickup || timeErrors.delivery || noteError;
-  const canSubmit = !blocker;
+  const days = useMemo(() => {
+    if (now === null || !laundry) return [];
+    const { from, to } = openWindow(laundry.open_hours);
+    return DAY_NAMES.map((name, offset) => {
+      const base = new Date(now);
+      base.setHours(0, 0, 0, 0);
+      base.setDate(base.getDate() + offset);
+      const slots = [];
+      for (let minute = Math.ceil(from / 60) * 60; minute + 60 <= to; minute += 60) {
+        const start = new Date(base.getTime() + minute * 60_000);
+        slots.push({
+          value: localStamp(start),
+          label: `${pad(start.getHours())}.00`,
+          past: start.getTime() < now + LEAD_MINUTES * 60_000,
+        });
+      }
+      return { name, date: dayFormat.format(base), slots };
+    });
+  }, [now, laundry]);
+
+  useEffect(() => {
+    if (slot || days.length === 0) return;
+    for (let index = 0; index < days.length; index += 1) {
+      const first = days[index].slots.find((item) => !item.past);
+      if (first) {
+        setDay(index);
+        setSlot(first.value);
+        return;
+      }
+    }
+  }, [days, slot]);
 
   if (!laundry) {
     return (
@@ -88,22 +98,45 @@ export default function BookingPage() {
     );
   }
 
+  const kg = weight.shown;
+  const express = service === 'express' ? laundry.express : null;
+  const rate = laundry.price_per_kg + (express?.surcharge ?? 0);
+  const hours = express?.hours ?? laundry.regular_hours;
+  const washPrice = Math.round(kg * rate);
+  const totalPrice = washPrice + laundry.pickup_fee;
+  const deliveryTime = slot ? localStamp(new Date(new Date(slot).getTime() + hours * 3_600_000)) : '';
+  const left = remainingKg(laundry);
+  const fitsHere = fits(laundry, kg);
+  const noteError = notes.length > NOTE_LIMIT ? `Catatan terlalu panjang, maksimal ${NOTE_LIMIT} huruf.` : null;
+  const blocker = !weight.valid
+    ? weight.error
+    : !fitsHere
+      ? laundry.status === 'full'
+        ? 'Laundry ini penuh untuk hari ini.'
+        : `Sisa kapasitas hanya ${left} kg.`
+      : !slot
+        ? 'Pilih jam jemput.'
+        : noteError;
+  const canSubmit = !blocker;
+  const currentDay = days[day];
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage(null);
-    if (!canSubmit) return;
+    if (!canSubmit || !slot) return;
 
     const booking: BookingRecord = {
       id: `booking-${Date.now()}`,
       laundryId: laundry.id,
       laundryName: laundry.name,
       kg,
-      pickupTime,
+      pickupTime: slot,
       deliveryTime,
       notes: notes.trim(),
       totalPrice,
       stageIndex: 0,
       createdAt: new Date().toISOString(),
+      service,
     };
 
     try {
@@ -129,13 +162,19 @@ export default function BookingPage() {
           </h1>
           <p className="on-blue">{laundry.address}</p>
           <p className="on-blue">
-            {statusLabel[laundry.status]}, <span className="figure">{laundry.current_load_kg}</span> dari{' '}
-            <span className="figure">{laundry.capacity_kg}</span>&nbsp;kg terisi. Buka{' '}
+            {statusLabel[laundry.status]}. Sisa <span className="figure">{left}</span>&nbsp;kg dari{' '}
+            <span className="figure">{laundry.capacity_kg}</span>&nbsp;kg hari ini. Buka{' '}
             {formatHours(laundry.open_hours)}.
           </p>
+          <div className="order-gauge">
+            <LoadGauge load={laundry.current_load_kg} capacity={laundry.capacity_kg} kg={kg} ok={fitsHere} />
+          </div>
         </div>
 
-        <div className="floor-weigh">
+        <div className="rig">
+          <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
+            <ScaleDial kg={kg} onChange={weight.setKg} caption="untuk pesanan ini" />
+          </div>
           <WeighStepper
             id="berat"
             text={weight.text}
@@ -146,16 +185,13 @@ export default function BookingPage() {
           />
         </div>
 
-        <div className="rig">
-          <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
-            <ScaleDial kg={kg} onChange={weight.setKg} caption="untuk pesanan ini" />
-          </div>
-          <div className="plate settle">
-            <PriceDrum value={totalPrice} label="Perkiraan harga" stale={!weight.valid} />
-            <p className="plate-caption">
-              Perkiraan harga, {formatKg(kg)} dengan tarif {formatRupiah(laundry.price_per_kg)} per&nbsp;kg
-            </p>
-          </div>
+        <div className="plate settle">
+          <PriceDrum value={totalPrice} label="Perkiraan harga" stale={!weight.valid} />
+          <p className="plate-caption">
+            {`Perkiraan harga, ${formatKg(kg)} dengan tarif${express ? ' express' : ''} ${formatRupiah(rate)} per kg${
+              laundry.pickup_fee ? `, ditambah antar-jemput ${formatRupiah(laundry.pickup_fee)}` : ''
+            }.`}
+          </p>
         </div>
       </section>
 
@@ -163,46 +199,77 @@ export default function BookingPage() {
         <div className="shell">
           <form onSubmit={handleSubmit} className="order-form" noValidate>
             <div className="form-fields">
-              <div className="split-2">
-                <div className="field-set">
-                  <label className="field-label" htmlFor="pickup">
-                    Waktu jemput
-                  </label>
-                  <input
-                    id="pickup"
-                    className="field"
-                    type="datetime-local"
-                    value={pickupTime}
-                    onChange={(event) => setPickupTime(event.target.value)}
-                    aria-invalid={timeErrors.pickup ? 'true' : undefined}
-                    aria-describedby={timeErrors.pickup ? 'pickup-error' : undefined}
-                  />
-                  {timeErrors.pickup ? (
-                    <p className="field-error" id="pickup-error" role="alert">
-                      {timeErrors.pickup}
-                    </p>
+              <fieldset className="field-set">
+                <legend className="field-label">Layanan</legend>
+                <div className="segments service">
+                  <button
+                    type="button"
+                    className="segment"
+                    aria-pressed={service === 'reguler'}
+                    onClick={() => setService('reguler')}
+                  >
+                    Reguler, {formatTurnaround(laundry.regular_hours)}
+                  </button>
+                  {laundry.express ? (
+                    <button
+                      type="button"
+                      className="segment"
+                      aria-pressed={service === 'express'}
+                      onClick={() => setService('express')}
+                    >
+                      Express, {formatTurnaround(laundry.express.hours)}
+                    </button>
                   ) : null}
                 </div>
-                <div className="field-set">
-                  <label className="field-label" htmlFor="delivery">
-                    Waktu antar
-                  </label>
-                  <input
-                    id="delivery"
-                    className="field"
-                    type="datetime-local"
-                    value={deliveryTime}
-                    onChange={(event) => setDeliveryTime(event.target.value)}
-                    aria-invalid={timeErrors.delivery ? 'true' : undefined}
-                    aria-describedby={timeErrors.delivery ? 'delivery-error' : undefined}
-                  />
-                  {timeErrors.delivery ? (
-                    <p className="field-error" id="delivery-error" role="alert">
-                      {timeErrors.delivery}
-                    </p>
-                  ) : null}
+                <p className="field-note">
+                  {laundry.express
+                    ? `Express menambah ${formatRupiah(laundry.express.surcharge)} per kg.`
+                    : 'Laundry ini belum punya layanan express.'}
+                </p>
+              </fieldset>
+
+              <fieldset className="field-set">
+                <legend className="field-label">Jam jemput</legend>
+                <div className="chips day-tabs" role="group" aria-label="Hari jemput">
+                  {days.map((item, index) => (
+                    <button
+                      key={'day-' + item.name}
+                      type="button"
+                      className="chip"
+                      aria-pressed={day === index}
+                      onClick={() => setDay(index)}
+                    >
+                      {item.name}
+                      <span className="chip-count">{item.date}</span>
+                    </button>
+                  ))}
                 </div>
-              </div>
+                {currentDay ? (
+                  currentDay.slots.every((item) => item.past) ? (
+                    <p className="field-note">Jam jemput hari ini sudah habis. Pilih besok.</p>
+                  ) : (
+                    <div className="slots" role="radiogroup" aria-label={`Jam jemput ${currentDay.name}`}>
+                      {currentDay.slots.filter((item) => !item.past).map((item) => (
+                        <button
+                          key={'slot-' + item.value}
+                          type="button"
+                          role="radio"
+                          className="slot"
+                          aria-checked={slot === item.value}
+                          onClick={() => setSlot(item.value)}
+                        >
+                          <span className="figure">{item.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )
+                ) : null}
+                <p className="field-note">
+                  {slot
+                    ? `Diantar kembali sekitar ${formatStamp(deliveryTime)}, ${formatTurnaround(hours)} setelah dijemput.`
+                    : 'Jemput paling cepat satu jam dari sekarang, selama jam buka.'}
+                </p>
+              </fieldset>
 
               <div className="field-set">
                 <label className="field-label" htmlFor="catatan">
@@ -218,12 +285,14 @@ export default function BookingPage() {
                   aria-invalid={noteError ? 'true' : undefined}
                   aria-describedby="catatan-note"
                 />
-                <p className={noteError ? 'field-error' : 'field-note'} id="catatan-note" role={noteError ? 'alert' : undefined}>
-                  {noteError ?? 'Kosongkan kalau tidak ada permintaan khusus.'}{' '}
+                <div className="field-foot">
+                  <p className={noteError ? 'field-error' : 'field-note'} id="catatan-note" role={noteError ? 'alert' : undefined}>
+                    {noteError ?? 'Kosongkan kalau tidak ada permintaan khusus.'}
+                  </p>
                   <span className="figure count">
                     {notes.length}/{NOTE_LIMIT}
                   </span>
-                </p>
+                </div>
               </div>
             </div>
 
@@ -231,20 +300,24 @@ export default function BookingPage() {
               <h2 className="slip-title">Rincian pesanan</h2>
               <dl className="slip-lines">
                 <div>
-                  <dt>Berat</dt>
-                  <dd className="figure">{formatKg(kg)}</dd>
+                  <dt>Cuci {formatKg(kg)}</dt>
+                  <dd className="figure">{formatRupiah(washPrice)}</dd>
                 </div>
                 <div>
-                  <dt>Tarif per kg</dt>
-                  <dd className="figure">{formatRupiah(laundry.price_per_kg)}</dd>
+                  <dt>Layanan</dt>
+                  <dd>{express ? `Express, +${formatRupiah(express.surcharge)}/kg` : 'Reguler'}</dd>
+                </div>
+                <div>
+                  <dt>Antar-jemput</dt>
+                  <dd className="figure">{laundry.pickup_fee ? formatRupiah(laundry.pickup_fee) : 'Gratis'}</dd>
                 </div>
                 <div>
                   <dt>Jemput</dt>
-                  <dd className="figure">{timeErrors.pickup ? '-' : formatStamp(pickupTime)}</dd>
+                  <dd className="figure">{slot ? formatStamp(slot) : '-'}</dd>
                 </div>
                 <div>
                   <dt>Antar</dt>
-                  <dd className="figure">{timeErrors.delivery ? '-' : formatStamp(deliveryTime)}</dd>
+                  <dd className="figure">{slot ? formatStamp(deliveryTime) : '-'}</dd>
                 </div>
               </dl>
               <p className="slip-total">
@@ -271,7 +344,7 @@ export default function BookingPage() {
                     disabled={!canSubmit}
                     aria-describedby={canSubmit ? undefined : 'submit-reason'}
                   >
-                    Pesan laundry
+                    Pesan di {laundry.short}
                   </button>
                   {!canSubmit ? (
                     <p className="field-error" id="submit-reason">

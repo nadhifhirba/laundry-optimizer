@@ -1,89 +1,98 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
-import { formatKg, formatRupiah, formatStamp } from '@/lib/format';
+import { useEffect, useState } from 'react';
+import { ClipboardCheck, House, Shirt, Truck, WashingMachine, type LucideIcon } from 'lucide-react';
+import { BOOKINGS_KEY, orderNumber, stageAt, stages, type BookingRecord } from '@/lib/bookings';
+import { formatKg, formatNumber, formatRupiah, formatStamp } from '@/lib/format';
 import { seedLaundries } from '@/lib/seed';
 
-const stages = ['Dikonfirmasi', 'Dijemput', 'Dicuci', 'Siap', 'Diantar'] as const;
-
-const sampleBookings: BookingRecord[] = [
-  {
-    id: 'booking-contoh-1',
-    laundryId: seedLaundries[1].id,
-    laundryName: seedLaundries[1].name,
-    kg: 7.5,
-    pickupTime: '2026-12-10T08:00',
-    deliveryTime: '2026-12-10T18:00',
-    notes: 'Pisahkan pakaian kerja.',
-    totalPrice: Math.round(7.5 * seedLaundries[1].price_per_kg),
-    stageIndex: 2,
-    createdAt: '2026-12-09T20:00:00.000Z',
-  },
-  {
-    id: 'booking-contoh-2',
-    laundryId: seedLaundries[4].id,
-    laundryName: seedLaundries[4].name,
-    kg: 3,
-    pickupTime: '2026-12-10T11:00',
-    deliveryTime: '2026-12-11T10:00',
-    notes: 'Tanpa pewangi.',
-    totalPrice: Math.round(3 * seedLaundries[4].price_per_kg),
-    stageIndex: 1,
-    createdAt: '2026-12-10T01:15:00.000Z',
-  },
+const stageIcons: LucideIcon[] = [ClipboardCheck, Truck, WashingMachine, Shirt, House];
+const stageNotes = [
+  'Menunggu dijemput',
+  'Kurir menjemput cucian',
+  'Sedang dicuci',
+  'Siap diantar',
+  'Sudah sampai',
 ];
+const HOUR = 3_600_000;
+
+function pad(n: number) {
+  return String(n).padStart(2, '0');
+}
+
+function localStamp(time: number) {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:00`;
+}
+
+function sampleBookings(now: number): BookingRecord[] {
+  const first = seedLaundries.find((item) => item.id === 'rapi-kilo-kemayoran') ?? seedLaundries[0];
+  const second = seedLaundries.find((item) => item.id === 'cuci-cepat-menteng') ?? seedLaundries[1];
+  return [
+    {
+      id: 'booking-contoh-1',
+      laundryId: first.id,
+      laundryName: first.name,
+      kg: 7.5,
+      pickupTime: localStamp(now - 5 * HOUR),
+      deliveryTime: localStamp(now - 5 * HOUR + first.regular_hours * HOUR),
+      notes: 'Pisahkan pakaian kerja.',
+      totalPrice: Math.round(7.5 * first.price_per_kg) + first.pickup_fee,
+      stageIndex: 0,
+      createdAt: new Date(now - 7 * HOUR).toISOString(),
+      service: 'reguler',
+    },
+    {
+      id: 'booking-contoh-2',
+      laundryId: second.id,
+      laundryName: second.name,
+      kg: 3,
+      pickupTime: localStamp(now + 3 * HOUR),
+      deliveryTime: localStamp(now + 3 * HOUR + second.regular_hours * HOUR),
+      notes: 'Tanpa pewangi.',
+      totalPrice: Math.round(3 * second.price_per_kg) + second.pickup_fee,
+      stageIndex: 0,
+      createdAt: new Date(now - HOUR).toISOString(),
+      service: 'reguler',
+    },
+  ];
+}
 
 export default function StatusPage() {
-  const [hydrated, setHydrated] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
 
   useEffect(() => {
-    setHydrated(true);
+    const start = Date.now();
+    setNow(start);
     try {
       const stored = localStorage.getItem(BOOKINGS_KEY);
       if (stored) {
         setBookings(JSON.parse(stored) as BookingRecord[]);
-        return;
+      } else {
+        const samples = sampleBookings(start);
+        setBookings(samples);
+        localStorage.setItem(BOOKINGS_KEY, JSON.stringify(samples));
       }
-      setBookings(sampleBookings);
-      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(sampleBookings));
     } catch {
-      setBookings(sampleBookings);
+      setBookings(sampleBookings(start));
     }
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  const stats = useMemo(() => {
-    const totalKg = bookings.reduce((sum, item) => sum + item.kg, 0);
-    const delivered = bookings.filter((item) => item.stageIndex === stages.length - 1).length;
-    return { totalKg, delivered, active: bookings.length - delivered };
-  }, [bookings]);
-
-  const save = (updated: BookingRecord[]) => {
-    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
-    return updated;
-  };
-
-  const advanceStatus = (bookingId: string) => {
-    setBookings((current) =>
-      save(
-        current.map((booking) =>
-          booking.id === bookingId
-            ? { ...booking, stageIndex: Math.min(booking.stageIndex + 1, stages.length - 1) }
-            : booking,
-        ),
-      ),
-    );
-  };
-
   const cancelOrder = (bookingId: string) => {
-    setBookings((current) => save(current.filter((booking) => booking.id !== bookingId)));
+    setBookings((current) => {
+      const updated = current.filter((booking) => booking.id !== bookingId);
+      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
+      return updated;
+    });
     setConfirming(null);
   };
 
-  if (!hydrated) {
+  if (now === null) {
     return (
       <div className="shell page-pad">
         <p className="body-copy" role="status">
@@ -93,30 +102,22 @@ export default function StatusPage() {
     );
   }
 
+  const withStage = bookings.map((booking) => ({ booking, stage: stageAt(booking, now) }));
+  const running = withStage.filter((item) => item.stage < stages.length - 1);
+  const runningKg = running.reduce((sum, item) => sum + item.booking.kg, 0);
+
   return (
     <>
       <section className="floor floor-status" aria-labelledby="judul">
         <div className="status-top">
-          <div>
-            <h1 className="page-title" id="judul">
-              Pesanan
-            </h1>
-            <p className="on-blue">Lima tahap, dari dikonfirmasi sampai cucian kembali ke rumah.</p>
-          </div>
-          <dl className="readouts">
-            <div>
-              <dt>Total berat</dt>
-              <dd className="figure">{formatKg(stats.totalKg)}</dd>
-            </div>
-            <div>
-              <dt>Berjalan</dt>
-              <dd className="figure">{stats.active}</dd>
-            </div>
-            <div>
-              <dt>Selesai</dt>
-              <dd className="figure">{stats.delivered}</dd>
-            </div>
-          </dl>
+          <h1 className="page-title" id="judul">
+            Pesanan
+          </h1>
+          <p className="on-blue status-line">
+            {running.length === 0
+              ? 'Tidak ada cucian yang sedang berjalan.'
+              : `${running.length} pesanan berjalan, ${formatKg(runningKg)} cucian di luar rumah.`}
+          </p>
         </div>
       </section>
 
@@ -131,56 +132,53 @@ export default function StatusPage() {
             </div>
           ) : (
             <ul className="tickets">
-              {bookings.map((booking) => {
-                const finished = booking.stageIndex >= stages.length - 1;
+              {withStage.map(({ booking, stage }) => {
+                const finished = stage >= stages.length - 1;
+                const cancellable = stage <= 1;
                 const asking = confirming === booking.id;
                 return (
                   <li className="ticket" key={'booking-' + booking.id}>
                     <div className="ticket-head">
+                      <p className="ticket-weight">
+                        <span className="figure">{formatNumber(booking.kg)}</span>
+                        <span className="ticket-weight-unit">kg</span>
+                      </p>
                       <div className="ticket-main">
                         <h2 className="ticket-name">{booking.laundryName}</h2>
                         <p className="body-copy">
-                          Pesanan <span className="figure">#{orderNumber(booking.id)}</span>,{' '}
-                          <span className="figure">{formatKg(booking.kg)}</span>
+                          Pesanan <span className="figure">#{orderNumber(booking.id)}</span>
+                          {booking.service === 'express' ? ', express' : ''}
                         </p>
                         <p className="body-copy">
-                          Jemput <span className="figure">{formatStamp(booking.pickupTime)}</span>, antar{' '}
-                          <span className="figure">{formatStamp(booking.deliveryTime)}</span>
+                          Jemput <span className="figure">{formatStamp(booking.pickupTime)}</span>
+                        </p>
+                        <p className="body-copy">
+                          Antar <span className="figure">{formatStamp(booking.deliveryTime)}</span>
                         </p>
                       </div>
-                      <div className="ticket-actions">
-                        <p className="ticket-amount">
-                          <span className="ticket-amount-label">Perkiraan harga</span>
-                          <span className="figure">{formatRupiah(booking.totalPrice)}</span>
-                        </p>
-                        {finished ? (
-                          <p className="row-closed">Sudah diantar</p>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() => advanceStatus(booking.id)}
-                          >
-                            Lanjut: {stages[booking.stageIndex + 1]}
-                          </button>
-                        )}
-                      </div>
+                      <p className="ticket-amount">
+                        <span className="ticket-amount-label">Perkiraan harga</span>
+                        <span className="figure">{formatRupiah(booking.totalPrice)}</span>
+                      </p>
                     </div>
 
-                    <ol className="stages" aria-label={`Tahap pesanan ${booking.laundryName}`}>
-                      {stages.map((stage, index) => {
-                        const state =
-                          index < booking.stageIndex ? 'done' : index === booking.stageIndex ? 'current' : 'idle';
+                    <ol className="track" aria-label={`Tahap pesanan ${booking.laundryName}`}>
+                      {stages.map((name, index) => {
+                        const state = index < stage ? 'done' : index === stage ? 'current' : 'idle';
+                        const Icon = stageIcons[index];
                         return (
                           <li
-                            key={'stage-' + stage}
-                            className="stage"
+                            key={'stage-' + name}
+                            className="track-step"
                             data-state={state}
                             aria-current={state === 'current' ? 'step' : undefined}
                           >
-                            <span className="stage-name">{stage}</span>
-                            <span className="stage-state">
-                              {state === 'done' ? 'Selesai' : state === 'current' ? 'Sedang berjalan' : 'Menunggu'}
+                            <span className="track-dot" aria-hidden="true">
+                              <Icon size={22} strokeWidth={2.2} />
+                            </span>
+                            <span className="track-name">
+                              {name}
+                              {state === 'current' ? <span className="track-note">{stageNotes[index]}</span> : null}
                             </span>
                           </li>
                         );
@@ -189,7 +187,9 @@ export default function StatusPage() {
 
                     <div className="ticket-foot">
                       <p className="body-copy">Catatan: {booking.notes || 'tidak ada'}</p>
-                      {finished ? null : asking ? (
+                      {finished ? null : !cancellable ? (
+                        <p className="field-note">Sudah dicuci, pesanan tidak bisa dibatalkan lagi.</p>
+                      ) : asking ? (
                         <div className="confirm" role="alertdialog" aria-label="Konfirmasi batalkan pesanan">
                           <p className="confirm-text">
                             Batalkan pesanan <span className="figure">#{orderNumber(booking.id)}</span>? Tidak bisa

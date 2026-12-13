@@ -106,25 +106,32 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
       ))}
 
       {ticks
-        .filter((tick) => tick.kg % 3 === 0 && tick.kg > 0)
+        .filter((tick) => tick.kg % 3 === 0)
         .map((tick) => {
-          const p = pointAt(84, tick.deg);
+          const p = pointAt(92, tick.deg);
           return (
             <text key={'num-' + tick.kg} className="dial-num" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle">
               {tick.kg}
             </text>
           );
         })}
+      <text
+        className="dial-end"
+        x={pointAt(92, START_DEG + SWEEP_DEG).x}
+        y={pointAt(92, START_DEG + SWEEP_DEG).y + 26}
+        textAnchor="middle"
+      >
+        maks
+      </text>
+      <text className="dial-unit" x={C} y={262} textAnchor="middle">
+        kg
+      </text>
 
       <g className="dial-needle" style={{ transform: `rotate(${angle}deg)` }}>
         <polygon points={`${C - 6},${C} ${C + 6},${C} ${C},${C - 140}`} />
       </g>
       <circle className="dial-hub" cx={C} cy={C} r={14} />
 
-      <rect className="dial-plate" x={96} y={240} width={168} height={46} rx={4} />
-      <text className="dial-plate-text" x={C} y={263} textAnchor="middle" dominantBaseline="middle">
-        {display} kg
-      </text>
     </svg>
   );
 }
