@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SwRegister } from '@/components/sw-register';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
@@ -21,12 +22,15 @@ const text = localFont({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Timbang' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: 'Timbang, laundry kiloan Jakarta Pusat',
   description:
     'Timbang cucian, lihat harga tiap laundry di Jakarta Pusat, lalu pesan jemput dan antar.',
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
   themeColor: '#1747c9',
@@ -36,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" className={`${display.variable} ${text.variable}`}>
       <body>
+        <SwRegister />
         <a href="#content" className="skip-link">
           Langsung ke isi
         </a>
