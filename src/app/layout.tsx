@@ -22,7 +22,7 @@ const text = localFont({
 });
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Timbang' },
+  appleWebApp: { capable: true, title: 'Timbang', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: 'Timbang, laundry kiloan Jakarta Pusat',
   description:
