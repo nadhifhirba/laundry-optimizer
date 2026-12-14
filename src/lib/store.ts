@@ -37,7 +37,7 @@ export const useLaundryStore = create<LaundryStore>()(
     }),
     {
       name: 'timbang-laundries',
-      version: 4,
+      version: 5,
       migrate: () => ({ laundries: seedLaundries }),
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ laundries: state.laundries }),

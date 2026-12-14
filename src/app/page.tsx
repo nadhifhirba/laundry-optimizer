@@ -100,6 +100,8 @@ export default function HomePage() {
             text={weight.text}
             shown={weight.shown}
             error={weight.error}
+            atMax={weight.atMax}
+            atMin={weight.atMin}
             onText={weight.setText}
             onStep={weight.setKg}
           />
@@ -114,24 +116,24 @@ export default function HomePage() {
                 label={`Perkiraan harga di ${best.name} untuk ${formatKg(kg)}`}
                 stale={!weight.valid}
               />
-              <p className="plate-caption">
-                <strong>{best.name}</strong>. Rating {best.rating.toFixed(1).replace('.', ',')}, sisa{' '}
-                {formatAmount(remainingKg(best))}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
-              </p>
               {weight.valid ? (
                 <Link className="btn btn-primary" href={`/booking/${best.id}?kg=${kg}`}>
-                  Pesan di {best.short}
+                  Pesan di {best.name}
                 </Link>
               ) : (
                 <>
                   <button type="button" className="btn btn-primary" disabled aria-describedby="alasan">
-                    Pesan di {best.short}
+                    Pesan di {best.name}
                   </button>
                   <p className="plate-reason" id="alasan">
-                    Belum bisa dipesan: {weight.error?.replace(/\.$/, '').toLowerCase()}.
+                    Belum bisa dipesan. Perbaiki berat cucian di atas.
                   </p>
                 </>
               )}
+              <p className="plate-caption">
+                <strong>{best.name}</strong>. Rating {best.rating.toFixed(1).replace('.', ',')}, sisa{' '}
+                {formatAmount(remainingKg(best))}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
+              </p>
               <p className="plate-note">
                 Dipilih dari semua laundry di {area} yang muat {formatKg(kg)}, dengan menimbang harga, rating dan
                 antrean. Tidak ikut saringan di bawah.
@@ -276,7 +278,7 @@ export default function HomePage() {
                     <div className="row-action">
                       {ok ? (
                         <Link className="btn btn-primary" href={`/booking/${laundry.id}?kg=${kg}`}>
-                          Pesan di {laundry.short}
+                          Pesan di {laundry.name}
                         </Link>
                       ) : (
                         <button

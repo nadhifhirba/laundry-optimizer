@@ -21,5 +21,9 @@ export function useWeight(initial: number) {
     setText(toText(next));
   }, []);
 
-  return { text, setText, setKg, shown, valid: parsed.kg !== null, error: parsed.error };
+  const typed = Number(text.trim().replace(',', '.'));
+  const atMax = Number.isFinite(typed) && text.trim() !== '' ? typed >= MAX_KG : shown >= MAX_KG;
+  const atMin = Number.isFinite(typed) && text.trim() !== '' ? typed <= MIN_KG : shown <= MIN_KG;
+
+  return { text, setText, setKg, shown, atMax, atMin, valid: parsed.kg !== null, error: parsed.error };
 }

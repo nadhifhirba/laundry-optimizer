@@ -7,23 +7,34 @@ type WeighStepperProps = {
   text: string;
   shown: number;
   error: string | null;
+  atMax: boolean;
+  atMin: boolean;
   onText: (text: string) => void;
   onStep: (kg: number) => void;
 };
 
-export function WeighStepper({ id, text, shown, error, onText, onStep }: WeighStepperProps) {
+export function WeighStepper({ id, text, shown, error, atMax, atMin, onText, onStep }: WeighStepperProps) {
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
   return (
     <div className="weigh">
-      <label className="weigh-label" htmlFor={id}>
-        Berat cucian
-      </label>
+      <div className="weigh-head">
+        <label className="weigh-label" htmlFor={id}>
+          Berat cucian
+        </label>
+        <span className="weigh-limit">
+          maks <span className="figure">{MAX_KG}</span>&nbsp;kg
+        </span>
+      </div>
+      <p className="weigh-hint" id={hintId}>
+        Ketik angkanya atau pakai − dan +
+      </p>
       <div className="stepper" role="group" aria-label="Atur berat cucian">
         <button
           type="button"
           className="stepper-btn"
           onClick={() => onStep(shown - 0.5)}
-          disabled={shown <= MIN_KG}
+          disabled={atMin}
           aria-label="Kurangi setengah kilogram"
         >
           −
@@ -38,7 +49,7 @@ export function WeighStepper({ id, text, shown, error, onText, onStep }: WeighSt
             value={text}
             onChange={(event) => onText(event.target.value)}
             aria-invalid={error ? 'true' : undefined}
-            aria-describedby={error ? errorId : undefined}
+            aria-describedby={error ? `${hintId} ${errorId}` : hintId}
           />
           <span className="stepper-unit" aria-hidden="true">
             kg
@@ -48,7 +59,7 @@ export function WeighStepper({ id, text, shown, error, onText, onStep }: WeighSt
           type="button"
           className="stepper-btn"
           onClick={() => onStep(shown + 0.5)}
-          disabled={shown >= MAX_KG}
+          disabled={atMax}
           aria-label="Tambah setengah kilogram"
         >
           +

@@ -117,12 +117,24 @@ main { background: var(--blue); }
 .dial-end { font-family: var(--font-body); font-weight: 700; font-size: 16px; fill: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
 .dial-unit { font-family: var(--font-display); font-weight: 700; font-size: 20px; fill: var(--ink-2); }
 .dial-needle { transform-origin: 180px 180px; transition: transform 160ms var(--ease); animation: needle-in 1000ms var(--ease); }
+.dial-stop { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
+.dial[data-at-max='true'] .dial-stop { fill: var(--yellow); stroke: var(--ink); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .dial:not([data-dragging='true']) .dial-needle { transition: transform 620ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .dial[data-at-max='true'] .dial-stop { animation: stop-knock 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+}
+@keyframes stop-knock { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
 .dial-needle polygon { fill: var(--blue); }
 .dial-hub { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; }
 
 /* weight entry */
 .weigh { display: grid; gap: 10px; width: fit-content; max-width: 100%; }
 .weigh-label { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.2; }
+.weigh-head { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.weigh-limit { padding: 2px 8px; border: 2px solid currentColor; font-weight: 700; font-size: 15px; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.04em; }
+.weigh-hint { font-size: 15px; color: var(--on-blue); text-align: center; }
+.stepper-field:focus-within { background: var(--blue-deep); }
+.stepper-input { cursor: text; text-decoration: underline dashed 2px; text-underline-offset: 6px; }
 .stepper { display: inline-flex; align-items: stretch; border: 2px solid var(--enamel); width: fit-content; }
 .stepper-btn { width: 56px; min-height: 56px; background: transparent; border: 0; font-size: 30px; line-height: 1; color: var(--enamel); }
 .stepper-btn:hover:not(:disabled) { background: var(--blue-deep); }
@@ -197,9 +209,9 @@ main { background: var(--blue); }
 .segment[aria-pressed='true'] { border-bottom-color: var(--blue); color: var(--blue); }
 
 .rows { display: grid; border-top: 4px solid var(--ink); }
-.row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) 228px; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--ink-2); }
+.row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) 228px; gap: 24px; align-items: center; padding: 22px 16px 22px 22px; border-bottom: 1px solid var(--ink-2); }
 .row[data-full='true'] { color: var(--ink-2); }
-.row[data-best='true'] { background: var(--enamel); box-shadow: inset 6px 0 0 var(--yellow); padding-inline: 16px; margin-inline: -16px; border-bottom-color: var(--ink); }
+.row[data-best='true'] { background: var(--enamel); box-shadow: inset 6px 0 0 var(--yellow); border-bottom-color: var(--ink); }
 .row-name { display: grid; gap: 2px; }
 .row-name h3 { font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 2.1vw, 26px); line-height: 1.2; letter-spacing: -0.02em; }
 .row-name a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -220,7 +232,7 @@ main { background: var(--blue); }
 .btn-notify[aria-pressed='true'] { background: var(--ink); color: var(--enamel); gap: 8px; }
 .row-price { display: grid; gap: 2px; }
 .price { font-variant-numeric: tabular-nums; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; }
-.row-action .btn { width: 100%; }
+.row-action .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 8px; }
 .row-closed { font-weight: 700; font-size: 18px; color: var(--ink-2); }
 
 .empty { display: grid; gap: 16px; justify-items: start; padding: 32px; background: var(--enamel); border: 2px solid var(--ink); }
@@ -337,7 +349,8 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
   .weigh-label { font-size: 18px; }
   .drum-currency { font-size: 18px; }
   .plate { padding: 14px 16px 18px; border-top-width: 6px; }
-  .plate .btn { width: 100%; }
+  .plate .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
+  .plate .btn-primary { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; box-shadow: 0 0 0 4px var(--ink); }
   .split-2 { grid-template-columns: 1fr; }
   .track { grid-template-columns: 1fr; }
   .track-step { grid-template-columns: 40px minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; gap: 14px; padding-bottom: 12px; }

@@ -38,6 +38,10 @@ export default function BookingPage() {
   const bookLaundry = useLaundryStore((state) => state.bookLaundry);
   const laundry = useMemo(() => laundries.find((item) => item.id === params.id), [laundries, params.id]);
 
+  useEffect(() => {
+    if (laundry) document.title = `${laundry.name} · Timbang`;
+  }, [laundry]);
+
   const weight = useWeight(5);
   const [now, setNow] = useState<number | null>(null);
   const [service, setService] = useState<Service>('reguler');
@@ -182,6 +186,8 @@ export default function BookingPage() {
             text={weight.text}
             shown={weight.shown}
             error={weight.error}
+            atMax={weight.atMax}
+            atMin={weight.atMin}
             onText={weight.setText}
             onStep={weight.setKg}
           />
@@ -346,11 +352,11 @@ export default function BookingPage() {
                     disabled={!canSubmit}
                     aria-describedby={canSubmit ? undefined : 'submit-reason'}
                   >
-                    Pesan di {laundry.short}
+                    Pesan di {laundry.name}
                   </button>
                   {!canSubmit ? (
                     <p className="field-error" id="submit-reason">
-                      Belum bisa dipesan: {blocker?.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}.
+                      {weight.valid ? `Belum bisa dipesan: ${blocker?.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}.` : 'Belum bisa dipesan. Perbaiki berat cucian di atas.'}
                     </p>
                   ) : null}
                 </>

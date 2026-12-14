@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { MAX_KG, MIN_KG, formatNumber } from '@/lib/format';
 
 const START_DEG = -120;
@@ -39,6 +39,7 @@ type ScaleDialProps = {
 export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
   const ref = useRef<SVGSVGElement>(null);
   const moved = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const angle = angleOf(kg);
   const display = formatNumber(kg);
 
@@ -65,6 +66,8 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
     <svg
       ref={ref}
       className="dial"
+      data-dragging={dragging ? 'true' : undefined}
+      data-at-max={kg >= MAX_KG ? 'true' : undefined}
       viewBox="0 0 360 360"
       role="slider"
       tabIndex={0}
@@ -76,6 +79,7 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         moved.current = false;
+        setDragging(true);
         if (event.pointerType !== 'touch') fromPointer(event);
       }}
       onPointerMove={(event) => {
@@ -84,8 +88,10 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
         fromPointer(event);
       }}
       onPointerUp={(event) => {
+        setDragging(false);
         if (event.pointerType === 'touch' && !moved.current) fromPointer(event);
       }}
+      onPointerCancel={() => setDragging(false)}
       onKeyDown={onKey}
     >
       <circle className="dial-ring" cx={C} cy={C} r={178} />
@@ -115,17 +121,16 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
             </text>
           );
         })}
-      <text
-        className="dial-end"
-        x={pointAt(92, START_DEG + SWEEP_DEG).x}
-        y={pointAt(92, START_DEG + SWEEP_DEG).y + 26}
-        textAnchor="middle"
-      >
-        maks
-      </text>
       <text className="dial-unit" x={C} y={262} textAnchor="middle">
         kg
       </text>
+
+      <circle
+        className="dial-stop"
+        cx={pointAt(150, START_DEG + SWEEP_DEG + 4).x}
+        cy={pointAt(150, START_DEG + SWEEP_DEG + 4).y}
+        r={7}
+      />
 
       <g className="dial-needle" style={{ transform: `rotate(${angle}deg)` }}>
         <polygon points={`${C - 6},${C} ${C + 6},${C} ${C},${C - 140}`} />

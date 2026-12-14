@@ -103,7 +103,7 @@ export const seedLaundries: Laundry[] = [
   {
     id: 'nova-senayan',
     short: 'Nova',
-    area: 'Jakarta Pusat',
+    area: 'Jakarta Selatan',
     name: 'Nova Laundry Senayan',
     address: 'Jl. Asia Afrika No. 8, Gelora, Tanah Abang, Jakarta Pusat',
     capacity_kg: 180,

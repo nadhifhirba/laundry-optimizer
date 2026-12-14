@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Sedang offline · Timbang' };
+export const metadata: Metadata = { title: 'Sedang offline' };
 
 export default function OfflinePage() {
   return (
