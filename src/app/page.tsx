@@ -8,7 +8,7 @@ import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
 import { WeighStepper } from '@/components/weigh-control';
-import { formatDistance, formatHours, formatKg, formatRupiah } from '@/lib/format';
+import { formatAmount, formatDistance, formatHours, formatKg, formatRupiah } from '@/lib/format';
 import { bestPick, distanceKm, fits, formatTurnaround, remainingKg, statusLabel, valueCost } from '@/lib/laundry';
 import { useLaundryStore } from '@/lib/store';
 import { areas, type Area, type Laundry } from '@/lib/seed';
@@ -116,7 +116,7 @@ export default function HomePage() {
               />
               <p className="plate-caption">
                 <strong>{best.name}</strong>. Rating {best.rating.toFixed(1).replace('.', ',')}, sisa{' '}
-                {remainingKg(best)}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
+                {formatAmount(remainingKg(best))}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
               </p>
               {weight.valid ? (
                 <Link className="btn btn-primary" href={`/booking/${best.id}?kg=${kg}`}>
@@ -261,7 +261,7 @@ export default function HomePage() {
                           'Penuh untuk hari ini.'
                         ) : (
                           <>
-                            Sisa <span className="figure">{left}</span>&nbsp;kg,{' '}
+                            Sisa <span className="figure">{formatAmount(left)}</span>&nbsp;kg,{' '}
                             {ok ? 'muat' : <strong className="no-fit">tidak muat</strong>} {formatKg(kg)}.
                           </>
                         )}

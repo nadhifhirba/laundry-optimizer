@@ -16,6 +16,10 @@ export function formatNumber(value: number) {
   return value.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
+export function formatAmount(value: number) {
+  return value.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+}
+
 export function formatDistance(km: number) {
   return km < 1 ? `${Math.round(km * 1000)}${NBSP}m` : `${km.toFixed(1).replace('.', ',')}${NBSP}km`;
 }

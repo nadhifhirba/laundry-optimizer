@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
 
+import { Mark, Wordmark } from '@/components/logo';
 import { SiteNav } from '@/components/site-nav';
 import './globals.css';
 
@@ -46,7 +47,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <header className="site-head">
           <Link href="/" className="wordmark" aria-label="Timbang, kembali ke beranda">
-            Timbang<span className="wm-dot" aria-hidden="true" />
+            <Mark />
+            <Wordmark />
           </Link>
           <SiteNav />
         </header>

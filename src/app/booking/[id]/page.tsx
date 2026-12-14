@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { LoadGauge } from '@/components/load-gauge';
 import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
 import { WeighStepper } from '@/components/weigh-control';
 import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
-import { formatHours, formatKg, formatRupiah, formatStamp } from '@/lib/format';
+import { formatAmount, formatHours, formatKg, formatRupiah, formatStamp } from '@/lib/format';
 import { fits, formatTurnaround, openWindow, remainingKg, statusLabel } from '@/lib/laundry';
 import { useLaundryStore } from '@/lib/store';
 
@@ -33,6 +33,7 @@ const dayFormat = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'num
 
 export default function BookingPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const laundries = useLaundryStore((state) => state.laundries);
   const bookLaundry = useLaundryStore((state) => state.bookLaundry);
   const laundry = useMemo(() => laundries.find((item) => item.id === params.id), [laundries, params.id]);
@@ -113,7 +114,7 @@ export default function BookingPage() {
     : !fitsHere
       ? laundry.status === 'full'
         ? 'Laundry ini penuh untuk hari ini.'
-        : `Sisa kapasitas hanya ${left} kg.`
+        : `Sisa kapasitas hanya ${formatAmount(left)} kg.`
       : !slot
         ? 'Pilih jam jemput.'
         : noteError;
@@ -145,6 +146,7 @@ export default function BookingPage() {
       bookLaundry(laundry.id, kg);
       setSavedBooking(booking);
       setMessage('Pesanan tersimpan di perangkat ini.');
+      router.push(`/status?baru=${booking.id}`);
     } catch {
       setMessage('Pesanan gagal disimpan. Coba lagi.');
     }
@@ -162,7 +164,7 @@ export default function BookingPage() {
           </h1>
           <p className="on-blue">{laundry.address}</p>
           <p className="on-blue">
-            {statusLabel[laundry.status]}. Sisa <span className="figure">{left}</span>&nbsp;kg dari{' '}
+            {statusLabel[laundry.status]}. Sisa <span className="figure">{formatAmount(left)}</span>&nbsp;kg dari{' '}
             <span className="figure">{laundry.capacity_kg}</span>&nbsp;kg hari ini. Buka{' '}
             {formatHours(laundry.open_hours)}.
           </p>

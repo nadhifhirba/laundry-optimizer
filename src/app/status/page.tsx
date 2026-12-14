@@ -6,6 +6,7 @@ import { ClipboardCheck, House, Shirt, Truck, WashingMachine, type LucideIcon } 
 import { BOOKINGS_KEY, orderNumber, stageAt, stages, type BookingRecord } from '@/lib/bookings';
 import { formatKg, formatNumber, formatRupiah, formatStamp } from '@/lib/format';
 import { seedLaundries } from '@/lib/seed';
+import { Mark } from '@/components/logo';
 
 const stageIcons: LucideIcon[] = [ClipboardCheck, Truck, WashingMachine, Shirt, House];
 const stageNotes = [
@@ -63,10 +64,12 @@ export default function StatusPage() {
   const [now, setNow] = useState<number | null>(null);
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
 
   useEffect(() => {
     const start = Date.now();
     setNow(start);
+    setFresh(new URLSearchParams(window.location.search).get('baru'));
     try {
       const stored = localStorage.getItem(BOOKINGS_KEY);
       if (stored) {
@@ -119,12 +122,25 @@ export default function StatusPage() {
               : `${running.length} pesanan berjalan, ${formatKg(runningKg)} cucian di luar rumah.`}
           </p>
         </div>
+        <figure className="status-art">
+          <img
+            src="/hero-1600.webp"
+            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+            sizes="(min-width: 1001px) 560px, 92vw"
+            width={1600}
+            height={900}
+            alt="Timbangan dapur biru dengan tumpukan handuk terlipat di atas piringannya, jarumnya menunjuk sekitar enam kilo."
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
       </section>
 
       <section className="sheet">
         <div className="shell">
           {bookings.length === 0 ? (
             <div className="empty">
+              <Mark className="empty-mark" />
               <p className="body-copy">Belum ada pesanan di perangkat ini.</p>
               <Link className="btn btn-primary" href="/">
                 Cari laundry
@@ -137,7 +153,12 @@ export default function StatusPage() {
                 const cancellable = stage <= 1;
                 const asking = confirming === booking.id;
                 return (
-                  <li className="ticket" key={'booking-' + booking.id}>
+                  <li className="ticket" key={'booking-' + booking.id} data-fresh={fresh === booking.id ? 'true' : undefined}>
+                    {fresh === booking.id ? (
+                      <p className="notice ticket-fresh" role="status">
+                        Pesanan #{orderNumber(booking.id)} tersimpan. Kurir menjemput sesuai jam yang kamu pilih.
+                      </p>
+                    ) : null}
                     <div className="ticket-head">
                       <p className="ticket-weight">
                         <span className="figure">{formatNumber(booking.kg)}</span>
