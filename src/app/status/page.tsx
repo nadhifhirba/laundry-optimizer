@@ -6,7 +6,7 @@ import { ClipboardCheck, House, Shirt, Truck, WashingMachine, type LucideIcon } 
 import { BOOKINGS_KEY, orderNumber, stageAt, stages, type BookingRecord } from '@/lib/bookings';
 import { formatKg, formatNumber, formatRupiah, formatStamp } from '@/lib/format';
 import { seedLaundries } from '@/lib/seed';
-import { Mark } from '@/components/logo';
+import { MarkTile } from '@/components/logo';
 
 const stageIcons: LucideIcon[] = [ClipboardCheck, Truck, WashingMachine, Shirt, House];
 const stageNotes = [
@@ -140,7 +140,7 @@ export default function StatusPage() {
         <div className="shell">
           {bookings.length === 0 ? (
             <div className="empty">
-              <Mark className="empty-mark" />
+              <MarkTile className="empty-mark" />
               <p className="body-copy">Belum ada pesanan di perangkat ini.</p>
               <Link className="btn btn-primary" href="/">
                 Cari laundry

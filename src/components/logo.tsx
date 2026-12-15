@@ -4,13 +4,26 @@ function a11y(title?: string) {
   return title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': true as const };
 }
 
+const SHIRT = 'M24.5 6 13 12.3l4.2 8.4 4.3-2.1V37h21V18.6l4.3 2.1 4.2-8.4L39.5 6c-1 3.3-4.1 5.2-7.5 5.2S25.5 9.3 24.5 6z';
+const SCALE = 'M11 39h42a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2H36v2.5h9a2 2 0 0 1 2 2V56a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h9v-2.5H11a2 2 0 0 1-2-2V41a2 2 0 0 1 2-2z';
+
 export function Mark({ className = 'brand-mark', title }: Props) {
+  return (
+    <svg className={className} viewBox="0 -860 740 1060" {...a11y(title)}>
+      <g transform="translate(20 0) scale(15.19) translate(-9 -58)">
+        <path d={SHIRT} fill="#fff" />
+        <path d={SCALE} fill="#ffd400" />
+      </g>
+    </svg>
+  );
+}
+
+export function MarkTile({ className = 'brand-mark', title }: Props) {
   return (
     <svg className={className} viewBox="0 0 64 64" width="32" height="32" {...a11y(title)}>
       <rect width="64" height="64" rx="14" fill="#1747c9" />
-      <circle cx="32" cy="34" r="20" fill="#fff" />
-      <path d="M32 34 L42 18" stroke="#1747c9" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="32" cy="34" r="6" fill="#ffd400" />
+      <path d={SHIRT} fill="#fff" />
+      <path d={SCALE} fill="#ffd400" />
     </svg>
   );
 }

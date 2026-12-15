@@ -69,8 +69,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* identity: floats on the field, no bar */
 .site-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px var(--gutter); color: var(--enamel); background: var(--blue); border-bottom: 2px solid var(--blue-deep); }
-.wordmark { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; gap: 10px; }
-.wordmark .brand-mark { width: 32px; height: 32px; flex: none; }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; gap: 7px; }
+.wordmark .brand-mark { height: 23px; width: auto; flex: none; }
 .wordmark-word { display: block; height: 23px; width: auto; }
 .site-nav { display: flex; gap: 8px; }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; font-size: 18px; white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 8px; }
@@ -99,7 +99,7 @@ main { background: var(--blue); }
   .status-art img { animation: art-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .ticket[data-fresh='true'] { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
 }
-@keyframes art-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes art-in { from { transform: translateX(24px); } }
 @media (prefers-reduced-motion: reduce) { .settle, .dial-needle { animation: none !important; } * { transition: none !important; } }
 
 /* dial */
@@ -339,7 +339,7 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
 }
 
 @media (max-width: 560px) {
-  .wordmark .brand-mark { width: 28px; height: 28px; }
+  .wordmark .brand-mark { height: 21px; width: auto; }
   .wordmark-word { height: 21px; }
   .day-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .day-tabs .chip { flex-direction: column; justify-content: center; gap: 0; min-height: 56px; padding: 6px 8px; white-space: normal; text-align: center; line-height: 1.2; }
