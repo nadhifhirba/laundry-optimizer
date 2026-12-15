@@ -103,7 +103,7 @@ main { background: var(--blue); }
 @media (prefers-reduced-motion: reduce) { .settle, .dial-needle { animation: none !important; } * { transition: none !important; } }
 
 /* dial */
-.rig-dial { width: var(--dial); }
+.rig-dial { position: relative; width: var(--dial); }
 .rig-dial[data-stale='true'] .dial-arc, .rig-dial[data-stale='true'] .dial-needle polygon { opacity: 0.45; }
 .dial { display: block; width: var(--dial); height: auto; aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 50%; }
 .dial:active { cursor: grabbing; }
@@ -115,6 +115,15 @@ main { background: var(--blue); }
 .dial-tick-major { stroke: var(--ink); stroke-width: 4; }
 .dial-num { font-variant-numeric: tabular-nums; font-family: var(--font-display); font-weight: 800; font-size: 22px; fill: var(--ink); }
 .dial-end { font-family: var(--font-body); font-weight: 700; font-size: 16px; fill: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.dial-plate { fill: var(--ink); }
+.dial-field { position: absolute; left: 25%; top: 66.94%; width: 50%; height: 15%; display: flex; align-items: center; justify-content: center; gap: 0.25em; font-size: calc(var(--dial) * 0.078); color: var(--enamel); border-radius: 2px; }
+.dial-field:focus-within { box-shadow: 0 0 0 3px var(--yellow); }
+.dial-field[data-invalid='true'] { box-shadow: inset 0 -5px 0 var(--yellow); }
+.dial-field .stepper-input { width: 4.2ch; min-height: 0; height: 100%; font-size: 1em; color: var(--enamel); }
+.dial-field .stepper-input:focus-visible { outline: 0; }
+.dial-field .stepper-unit { font-size: 0.62em; }
+.weigh[data-split='true'] .stepper { gap: 12px; border: 0; }
+.weigh[data-split='true'] .stepper-btn { border: 2px solid var(--enamel); }
 .dial-unit { font-family: var(--font-display); font-weight: 700; font-size: 20px; fill: var(--ink-2); }
 .dial-needle { transform-origin: 180px 180px; transition: transform 160ms var(--ease); animation: needle-in 1000ms var(--ease); }
 .dial-stop { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
@@ -151,6 +160,8 @@ main { background: var(--blue); }
 /* price plate laid across the lower rim of the dial */
 .plate { position: relative; outline: 3px solid var(--enamel); z-index: 2; margin-top: calc(var(--dial) * -0.08); width: 100%; max-width: calc(100vw - 2 * var(--gutter)); background: var(--ink); color: var(--enamel); border-top: 8px solid var(--yellow); padding: 16px 24px 22px; display: grid; gap: 10px; justify-items: start; }
 .floor-home .plate, .floor-order .plate { grid-column: 1; grid-row: 2; align-self: start; margin-top: 0; max-width: 620px; outline: 0; }
+.floor-home .plate { transform: rotate(-2deg); transform-origin: left bottom; animation-name: rise-tilt; }
+@keyframes rise-tilt { from { opacity: 0; transform: translateY(14px) rotate(-2deg); } }
 .plate-kicker { font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--yellow); }
 .plate-note { font-size: 15px; color: var(--on-blue); max-width: 52ch; }
 .rig .weigh { justify-items: center; margin-top: 20px; }
@@ -171,7 +182,7 @@ main { background: var(--blue); }
 .drum-strip { display: flex; flex-direction: column; transition: transform 380ms var(--ease); }
 .drum-strip > span { display: block; height: 1em; text-align: center; }
 
-.drum-dot { color: var(--yellow); padding-inline: 1px; }
+.drum-dot { color: inherit; padding-inline: 1px; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--ink); background: transparent; color: var(--ink); font-weight: 700; font-size: 17px; text-decoration: none; white-space: nowrap; transition: background 120ms, transform 120ms; }
@@ -181,6 +192,7 @@ main { background: var(--blue); }
 .btn-primary:hover { background: var(--yellow-deep); color: var(--ink); }
 .btn-primary:disabled, .btn:disabled { background: var(--track); border-color: var(--disabled-line); color: var(--disabled-ink); cursor: not-allowed; transform: none; }
 .plate .btn-primary { border-color: var(--yellow); }
+.list-reason { margin-top: 24px; padding: 10px 14px; border-left: 6px solid var(--yellow); background: var(--ink); color: var(--enamel); font-weight: 600; width: fit-content; max-width: 100%; }
 .plate .btn-primary:disabled { background: var(--ink-soft); border-color: var(--ink-soft-line); color: var(--ink-soft-text); }
 .btn-small { min-height: 44px; padding: 0 16px; }
 .btn-block { width: 100%; }
@@ -190,8 +202,8 @@ main { background: var(--blue); }
 .btn-danger-quiet:hover { background: var(--stop); color: var(--enamel); }
 
 /* list sheet: cut at a slant from the field */
-.sheet { position: relative; background: var(--sheet); padding-block: 64px 80px; }
-.sheet::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 16px; background: repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 12px) top / 100% 8px no-repeat, repeating-linear-gradient(to right, var(--ink) 0 3px, transparent 3px 60px) top / 100% 16px no-repeat; }
+.sheet { --rise: calc(100vw * 0.0262); position: relative; background: var(--sheet); margin-top: calc(-1 * var(--rise)); padding-block: calc(64px + var(--rise)) 80px; clip-path: polygon(0 var(--rise), 100% 0, 100% 100%, 0 100%); }
+.sheet::before { content: ''; position: absolute; left: 0; top: var(--rise); width: 102%; transform: rotate(-1.5deg); transform-origin: left top; height: 16px; background: repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 12px) top / 100% 8px no-repeat, repeating-linear-gradient(to right, var(--ink) 0 3px, transparent 3px 60px) top / 100% 16px no-repeat; }
 .list-head { display: grid; gap: 20px; margin-bottom: 24px; }
 .section-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 3vw, 36px); line-height: 1.15; letter-spacing: -0.02em; word-spacing: 0.06em; }
 .controls { display: flex; flex-wrap: wrap; gap: 20px 48px; }
@@ -232,7 +244,9 @@ main { background: var(--blue); }
 .btn-notify[aria-pressed='true'] { background: var(--ink); color: var(--enamel); gap: 8px; }
 .row-price { display: grid; gap: 2px; }
 .price { font-variant-numeric: tabular-nums; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; }
+.btn-row { min-height: 44px; white-space: nowrap; }
 .row-action .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 8px; }
+.row-action .btn-row { white-space: nowrap; }
 .row-closed { font-weight: 700; font-size: 18px; color: var(--ink-2); }
 
 .empty { display: grid; gap: 16px; justify-items: start; padding: 32px; background: var(--enamel); border: 2px solid var(--ink); }
@@ -341,6 +355,8 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
 @media (max-width: 560px) {
   .wordmark .brand-mark { height: 21px; width: auto; }
   .wordmark-word { height: 21px; }
+  .site-nav { gap: 2px; }
+  .nav-link { padding: 0 8px; font-size: 16px; }
   .day-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .day-tabs .chip { flex-direction: column; justify-content: center; gap: 0; min-height: 56px; padding: 6px 8px; white-space: normal; text-align: center; line-height: 1.2; }
   .slip-total strong { font-size: 24px; }

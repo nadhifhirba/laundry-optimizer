@@ -7,7 +7,7 @@ import { LoadGauge } from '@/components/load-gauge';
 import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
-import { WeighStepper } from '@/components/weigh-control';
+import { WeighField, WeighStepper } from '@/components/weigh-control';
 import { formatAmount, formatDistance, formatHours, formatKg, formatRupiah } from '@/lib/format';
 import { bestPick, distanceKm, fits, formatTurnaround, remainingKg, statusLabel, valueCost } from '@/lib/laundry';
 import { useLaundryStore } from '@/lib/store';
@@ -93,7 +93,14 @@ export default function HomePage() {
 
         <div className="rig">
           <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
-            <ScaleDial kg={kg} onChange={weight.setKg} />
+            <ScaleDial kg={kg} onChange={weight.setKg} withField />
+            <WeighField
+              id="berat"
+              className="dial-field"
+              text={weight.text}
+              error={weight.error}
+              onText={weight.setText}
+            />
           </div>
           <WeighStepper
             id="berat"
@@ -104,6 +111,7 @@ export default function HomePage() {
             atMin={weight.atMin}
             onText={weight.setText}
             onStep={weight.setKg}
+            fieldInDial
           />
         </div>
 
@@ -212,6 +220,11 @@ export default function HomePage() {
             </div>
           </div>
 
+          {weight.valid ? null : (
+            <p className="list-reason" id="alasan-daftar" role="status">
+              Pesanan ditahan sampai berat cucian di atas benar.
+            </p>
+          )}
           {results.length === 0 ? (
             <div className="empty">
               <p className="body-copy">
@@ -226,6 +239,7 @@ export default function HomePage() {
             <ul className="rows">
               {results.map(({ laundry, dist }) => {
                 const ok = fits(laundry, kg);
+                const bookable = ok && weight.valid;
                 const isBest = best?.id === laundry.id;
                 const left = remainingKg(laundry);
                 const waiting = notify.includes(laundry.id);
@@ -239,7 +253,7 @@ export default function HomePage() {
                     <div className="row-name">
                       {isBest ? <p className="mark">Pilihan terbaik</p> : null}
                       <h3>
-                        {ok ? <Link href={`/booking/${laundry.id}?kg=${kg}`}>{laundry.name}</Link> : laundry.name}
+                        {bookable ? <Link href={`/booking/${laundry.id}?kg=${kg}`}>{laundry.name}</Link> : laundry.name}
                       </h3>
                       <p className="row-meta">
                         {formatDistance(dist)}, buka {formatHours(laundry.open_hours)}, rating{' '}
@@ -276,10 +290,24 @@ export default function HomePage() {
                     </div>
 
                     <div className="row-action">
-                      {ok ? (
-                        <Link className="btn btn-primary" href={`/booking/${laundry.id}?kg=${kg}`}>
-                          Pesan di {laundry.name}
+                      {bookable ? (
+                        <Link
+                          className="btn btn-row"
+                          href={`/booking/${laundry.id}?kg=${kg}`}
+                          aria-label={`Pesan di ${laundry.name}`}
+                        >
+                          Pesan
                         </Link>
+                      ) : ok ? (
+                        <button
+                          type="button"
+                          className="btn btn-row"
+                          disabled
+                          aria-label={`Pesan di ${laundry.name}`}
+                          aria-describedby="alasan-daftar"
+                        >
+                          Pesan
+                        </button>
                       ) : (
                         <button
                           type="button"

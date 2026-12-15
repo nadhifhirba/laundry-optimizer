@@ -34,9 +34,10 @@ type ScaleDialProps = {
   kg: number;
   onChange: (kg: number) => void;
   caption?: string;
+  withField?: boolean;
 };
 
-export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
+export function ScaleDial({ kg, onChange, caption, withField }: ScaleDialProps) {
   const ref = useRef<SVGSVGElement>(null);
   const moved = useRef(false);
   const [dragging, setDragging] = useState(false);
@@ -121,9 +122,13 @@ export function ScaleDial({ kg, onChange, caption }: ScaleDialProps) {
             </text>
           );
         })}
-      <text className="dial-unit" x={C} y={262} textAnchor="middle">
-        kg
-      </text>
+      {withField ? (
+        <rect className="dial-plate" x={90} y={241} width={180} height={54} rx={4} />
+      ) : (
+        <text className="dial-unit" x={C} y={262} textAnchor="middle">
+          kg
+        </text>
+      )}
 
       <circle
         className="dial-stop"
