@@ -93,7 +93,7 @@ export default function HomePage() {
 
         <div className="rig">
           <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
-            <ScaleDial kg={kg} onChange={weight.setKg} withField />
+            <ScaleDial kg={weight.dialKg} onChange={weight.setKg} withField />
             <WeighField
               id="berat"
               className="dial-field"
@@ -113,49 +113,49 @@ export default function HomePage() {
             onStep={weight.setKg}
             fieldInDial
           />
-        </div>
 
-        <div className="plate settle">
-          {best ? (
-            <>
-              <p className="plate-kicker">Pilihan terbaik di {area}</p>
-              <PriceDrum
-                value={best.price_per_kg * kg}
-                label={`Perkiraan harga di ${best.name} untuk ${formatKg(kg)}`}
-                stale={!weight.valid}
-              />
-              {weight.valid ? (
-                <Link className="btn btn-primary" href={`/booking/${best.id}?kg=${kg}`}>
-                  Pesan di {best.name}
-                </Link>
-              ) : (
-                <>
-                  <button type="button" className="btn btn-primary" disabled aria-describedby="alasan">
+          <div className="plate settle">
+            {best ? (
+              <>
+                <p className="plate-kicker">Pilihan terbaik di {area}</p>
+                <PriceDrum
+                  value={best.price_per_kg * kg}
+                  label={`Perkiraan harga di ${best.name} untuk ${formatKg(kg)}`}
+                  stale={!weight.valid}
+                />
+                {weight.valid ? (
+                  <Link className="btn btn-primary" href={`/booking/${best.id}?kg=${kg}`}>
                     Pesan di {best.name}
-                  </button>
-                  <p className="plate-reason" id="alasan">
-                    Belum bisa dipesan. Perbaiki berat cucian di atas.
-                  </p>
-                </>
-              )}
-              <p className="plate-caption">
-                <strong>{best.name}</strong>. Rating {best.rating.toFixed(1).replace('.', ',')}, sisa{' '}
-                {formatAmount(remainingKg(best))}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
-              </p>
-              <p className="plate-note">
-                Dipilih dari semua laundry di {area} yang muat {formatKg(kg)}, dengan menimbang harga, rating dan
-                antrean. Tidak ikut saringan di bawah.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="plate-kicker">{area}</p>
-              <p className="plate-caption">
-                Belum ada laundry di {area} yang muat {formatKg(kg)} sekarang. Kurangi berat atau pilih lokasi lain di
-                bawah.
-              </p>
-            </>
-          )}
+                  </Link>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-primary" disabled aria-describedby="alasan">
+                      Pesan di {best.name}
+                    </button>
+                    <p className="plate-reason" id="alasan">
+                      Belum bisa dipesan. Perbaiki berat cucian dulu.
+                    </p>
+                  </>
+                )}
+                <p className="plate-caption">
+                  <strong>{best.name}</strong>. Rating {best.rating.toFixed(1).replace('.', ',')}, sisa{' '}
+                  {formatAmount(remainingKg(best))}&nbsp;kg, selesai {formatTurnaround(best.regular_hours)}.
+                </p>
+                <p className="plate-note" hidden={!weight.valid}>
+                  Dipilih dari semua laundry di {area} yang muat {formatKg(kg)}, dengan menimbang harga, rating dan
+                  antrean. Tidak ikut saringan di bawah.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="plate-kicker">{area}</p>
+                <p className="plate-caption">
+                  Belum ada laundry di {area} yang muat {formatKg(kg)} sekarang. Kurangi berat atau pilih lokasi lain di
+                  bawah.
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
@@ -193,7 +193,13 @@ export default function HomePage() {
                   <button type="button" className="chip" aria-pressed={!onlyFit} onClick={() => setOnlyFit(false)}>
                     Semua
                   </button>
-                  <button type="button" className="chip" aria-pressed={onlyFit} onClick={() => setOnlyFit(true)}>
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-pressed={onlyFit}
+                    disabled={!weight.valid}
+                    onClick={() => setOnlyFit(true)}
+                  >
                     Muat {formatKg(kg)}
                     <span className="chip-count">{fitCount}</span>
                   </button>
@@ -271,14 +277,22 @@ export default function HomePage() {
                         capacity={laundry.capacity_kg}
                         kg={kg}
                         ok={ok}
+                        stale={!weight.valid}
                       />
                       <p className="row-meta">
                         {laundry.status === 'full' ? (
                           'Penuh untuk hari ini.'
                         ) : (
                           <>
-                            Sisa <span className="figure">{formatAmount(left)}</span>&nbsp;kg,{' '}
-                            {ok ? 'muat' : <strong className="no-fit">tidak muat</strong>} {formatKg(kg)}.
+                            Sisa <span className="figure">{formatAmount(left)}</span>&nbsp;kg
+                            {weight.valid ? (
+                              <>
+                                ,{' '}
+                                {ok ? 'muat' : <strong className="no-fit">tidak muat</strong>} {formatKg(kg)}.
+                              </>
+                            ) : (
+                              <span className="fit-stale">, berat belum benar.</span>
+                            )}
                           </>
                         )}
                       </p>
@@ -331,11 +345,14 @@ export default function HomePage() {
               })}
             </ul>
           )}
-          <p className="data-note">
-            Data contoh, tersimpan di perangkat ini. Permintaan kabari juga hanya tersimpan di sini.
-          </p>
         </div>
       </section>
+
+      <footer className="foot">
+        <p className="shell data-note">
+          Data contoh, tersimpan di perangkat ini. Permintaan kabari juga hanya tersimpan di sini.
+        </p>
+      </footer>
     </>
   );
 }

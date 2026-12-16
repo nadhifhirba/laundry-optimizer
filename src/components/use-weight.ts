@@ -25,5 +25,8 @@ export function useWeight(initial: number) {
   const atMax = Number.isFinite(typed) && text.trim() !== '' ? typed >= MAX_KG : shown >= MAX_KG;
   const atMin = Number.isFinite(typed) && text.trim() !== '' ? typed <= MIN_KG : shown <= MIN_KG;
 
-  return { text, setText, setKg, shown, atMax, atMin, valid: parsed.kg !== null, error: parsed.error };
+  const over = Number.isFinite(typed) && text.trim() !== '' && typed > MAX_KG;
+  const dialKg = over ? MAX_KG : shown;
+
+  return { text, setText, setKg, shown, dialKg, atMax, atMin, valid: parsed.kg !== null, error: parsed.error };
 }

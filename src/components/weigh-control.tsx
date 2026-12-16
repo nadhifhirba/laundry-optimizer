@@ -55,7 +55,7 @@ export function WeighStepper({ id, text, shown, error, atMax, atMin, onText, onS
         </span>
       </div>
       <p className="weigh-hint" id={`${id}-hint`}>
-        {fieldInDial ? 'Ketik angkanya di timbangan, atau pakai − dan +' : 'Ketik angkanya atau pakai − dan +'}
+        {fieldInDial ? 'Ketik di timbangan, atau pakai − dan +' : 'Ketik angkanya atau pakai − dan +'}
       </p>
       <div className="stepper" role="group" aria-label="Atur berat cucian">
         <button
