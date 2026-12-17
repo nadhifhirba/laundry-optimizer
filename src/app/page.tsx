@@ -71,6 +71,10 @@ export default function HomePage() {
 
   const best = useMemo(() => bestPick(inArea.map((item) => item.laundry), kg), [inArea, kg]);
   const fitCount = inArea.filter((item) => fits(item.laundry, kg)).length;
+  const fitting = inArea.filter((item) => fits(item.laundry, kg)).map((item) => item.laundry);
+  const fitPrices = fitting.map((laundry) => laundry.price_per_kg * kg);
+  const freePickup = fitting.filter((laundry) => laundry.pickup_fee === 0).length;
+  const fastest = fitting.length ? Math.min(...fitting.map((laundry) => laundry.express?.hours ?? laundry.regular_hours)) : 0;
 
   const results = useMemo(() => {
     const list = inArea.filter((item) => !onlyFit || fits(item.laundry, kg));
@@ -113,6 +117,49 @@ export default function HomePage() {
             onStep={weight.setKg}
             fieldInDial
           />
+
+          <section className="tally" aria-labelledby="ringkasan">
+            <h2 className="tally-title" id="ringkasan">
+              Ringkasan pesanan
+            </h2>
+            <dl className="tally-lines">
+              <div>
+                <dt>Berat</dt>
+                <dd className="figure">{weight.valid ? formatKg(kg) : 'Belum benar'}</dd>
+              </div>
+              <div>
+                <dt>Lokasi</dt>
+                <dd>{area}</dd>
+              </div>
+              <div>
+                <dt>Laundry yang muat</dt>
+                <dd className="figure">
+                  {weight.valid ? `${fitting.length} dari ${inArea.length}` : '-'}
+                </dd>
+              </div>
+              <div>
+                <dt>Kisaran harga</dt>
+                <dd className="figure">
+                  {weight.valid && fitPrices.length
+                    ? fitPrices.length === 1
+                      ? formatRupiah(fitPrices[0])
+                      : `${formatRupiah(Math.min(...fitPrices))}\u2013${formatRupiah(Math.max(...fitPrices)).replace('Rp\u00a0', '')}`
+                    : '-'}
+                </dd>
+              </div>
+              <div>
+                <dt>Paling cepat selesai</dt>
+                <dd>{weight.valid && fitting.length ? formatTurnaround(fastest) : '-'}</dd>
+              </div>
+              <div>
+                <dt>Antar-jemput gratis</dt>
+                <dd className="figure">{weight.valid ? `${freePickup} laundry` : '-'}</dd>
+              </div>
+            </dl>
+            <a className="tally-link" href="#daftar">
+              Bandingkan semua di daftar
+            </a>
+          </section>
 
           <div className="plate settle">
             {best ? (

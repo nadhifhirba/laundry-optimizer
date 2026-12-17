@@ -9,7 +9,7 @@ import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
 import { WeighStepper } from '@/components/weigh-control';
 import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
-import { formatAmount, formatHours, formatKg, formatRupiah, formatStamp } from '@/lib/format';
+import { formatAmount, formatHours, formatKg, formatRupiah, formatStamp, wibDayStart, wibHour, wibStamp } from '@/lib/format';
 import { fits, formatTurnaround, openWindow, remainingKg, statusLabel } from '@/lib/laundry';
 import { useLaundryStore } from '@/lib/store';
 
@@ -23,13 +23,12 @@ function pad(n: number) {
   return String(n).padStart(2, '0');
 }
 
-function localStamp(date: Date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
-    date.getMinutes(),
-  )}`;
-}
-
-const dayFormat = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+const dayFormat = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Jakarta',
+});
 
 export default function BookingPage() {
   const params = useParams<{ id: string }>();
@@ -63,19 +62,17 @@ export default function BookingPage() {
     if (now === null || !laundry) return [];
     const { from, to } = openWindow(laundry.open_hours);
     return DAY_NAMES.map((name, offset) => {
-      const base = new Date(now);
-      base.setHours(0, 0, 0, 0);
-      base.setDate(base.getDate() + offset);
+      const base = wibDayStart(now, offset);
       const slots = [];
       for (let minute = Math.ceil(from / 60) * 60; minute + 60 <= to; minute += 60) {
-        const start = new Date(base.getTime() + minute * 60_000);
+        const start = base + minute * 60_000;
         slots.push({
-          value: localStamp(start),
-          label: `${pad(start.getHours())}.00`,
-          past: start.getTime() < now + LEAD_MINUTES * 60_000,
+          value: wibStamp(start),
+          label: `${pad(wibHour(start))}.00`,
+          past: start < now + LEAD_MINUTES * 60_000,
         });
       }
-      return { name, date: dayFormat.format(base), slots };
+      return { name, date: dayFormat.format(new Date(base + 12 * 3_600_000)), slots };
     });
   }, [now, laundry]);
 
@@ -109,7 +106,7 @@ export default function BookingPage() {
   const hours = express?.hours ?? laundry.regular_hours;
   const washPrice = Math.round(kg * rate);
   const totalPrice = washPrice + laundry.pickup_fee;
-  const deliveryTime = slot ? localStamp(new Date(new Date(slot).getTime() + hours * 3_600_000)) : '';
+  const deliveryTime = slot ? wibStamp(new Date(slot).getTime() + hours * 3_600_000) : '';
   const left = remainingKg(laundry);
   const fitsHere = fits(laundry, kg);
   const noteError = notes.length > NOTE_LIMIT ? `Catatan terlalu panjang, maksimal ${NOTE_LIMIT} huruf.` : null;

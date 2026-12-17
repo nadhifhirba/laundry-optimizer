@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ClipboardCheck, House, Shirt, Truck, WashingMachine, type LucideIcon } from 'lucide-react';
 import { BOOKINGS_KEY, orderNumber, stageAt, stages, type BookingRecord } from '@/lib/bookings';
-import { formatKg, formatNumber, formatRupiah, formatStamp } from '@/lib/format';
+import { formatKg, formatNumber, formatRupiah, formatStamp, wibDayStart, wibStamp } from '@/lib/format';
 import { seedLaundries } from '@/lib/seed';
 import { MarkTile } from '@/components/logo';
 
@@ -18,13 +18,14 @@ const stageNotes = [
 ];
 const HOUR = 3_600_000;
 
-function pad(n: number) {
-  return String(n).padStart(2, '0');
-}
-
-function localStamp(time: number) {
-  const date = new Date(time);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:00`;
+function nextDaySlot(now: number) {
+  const earliest = now + 2 * HOUR;
+  const today = wibDayStart(now);
+  for (let hour = 8; hour <= 19; hour += 1) {
+    const at = today + hour * HOUR;
+    if (at >= earliest) return at;
+  }
+  return wibDayStart(now, 1) + 9 * HOUR;
 }
 
 function sampleBookings(now: number): BookingRecord[] {
@@ -36,8 +37,8 @@ function sampleBookings(now: number): BookingRecord[] {
       laundryId: first.id,
       laundryName: first.name,
       kg: 7.5,
-      pickupTime: localStamp(now - 5 * HOUR),
-      deliveryTime: localStamp(now - 5 * HOUR + first.regular_hours * HOUR),
+      pickupTime: wibStamp(wibDayStart(now, -1) + 9 * HOUR),
+      deliveryTime: wibStamp(wibDayStart(now, -1) + 9 * HOUR + first.regular_hours * HOUR),
       notes: 'Pisahkan pakaian kerja.',
       totalPrice: Math.round(7.5 * first.price_per_kg) + first.pickup_fee,
       stageIndex: 0,
@@ -49,8 +50,8 @@ function sampleBookings(now: number): BookingRecord[] {
       laundryId: second.id,
       laundryName: second.name,
       kg: 3,
-      pickupTime: localStamp(now + 3 * HOUR),
-      deliveryTime: localStamp(now + 3 * HOUR + second.regular_hours * HOUR),
+      pickupTime: wibStamp(nextDaySlot(now)),
+      deliveryTime: wibStamp(nextDaySlot(now) + second.regular_hours * HOUR),
       notes: 'Tanpa pewangi.',
       totalPrice: Math.round(3 * second.price_per_kg) + second.pickup_fee,
       stageIndex: 0,
@@ -73,7 +74,12 @@ export default function StatusPage() {
     try {
       const stored = localStorage.getItem(BOOKINGS_KEY);
       if (stored) {
-        setBookings(JSON.parse(stored) as BookingRecord[]);
+        const fresh = sampleBookings(start);
+        const list = (JSON.parse(stored) as BookingRecord[]).map(
+          (item) => fresh.find((sample) => sample.id === item.id) ?? item,
+        );
+        setBookings(list);
+        localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list));
       } else {
         const samples = sampleBookings(start);
         setBookings(samples);

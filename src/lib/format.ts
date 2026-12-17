@@ -35,7 +35,30 @@ const stampFormat = new Intl.DateTimeFormat('id-ID', {
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
+  timeZone: 'Asia/Jakarta',
 });
+
+const WIB_OFFSET = 7 * 3_600_000;
+const DAY = 24 * 3_600_000;
+
+function pad2(n: number) {
+  return String(n).padStart(2, '0');
+}
+
+export function wibHour(time: number) {
+  return new Date(time + WIB_OFFSET).getUTCHours();
+}
+
+export function wibDayStart(time: number, addDays = 0) {
+  return Math.floor((time + WIB_OFFSET) / DAY) * DAY - WIB_OFFSET + addDays * DAY;
+}
+
+export function wibStamp(time: number) {
+  const d = new Date(time + WIB_OFFSET);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}:${pad2(
+    d.getUTCMinutes(),
+  )}:00+07:00`;
+}
 
 export function formatStamp(value: string) {
   if (!value) return '-';
