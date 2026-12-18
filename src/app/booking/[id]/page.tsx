@@ -7,7 +7,7 @@ import { LoadGauge } from '@/components/load-gauge';
 import { PriceDrum } from '@/components/price-drum';
 import { ScaleDial } from '@/components/scale-dial';
 import { useWeight } from '@/components/use-weight';
-import { WeighStepper } from '@/components/weigh-control';
+import { DialWeigh } from '@/components/dial-weigh';
 import { BOOKINGS_KEY, orderNumber, type BookingRecord } from '@/lib/bookings';
 import { formatAmount, formatHours, formatKg, formatRupiah, formatStamp, wibDayStart, wibHour, wibStamp } from '@/lib/format';
 import { fits, formatTurnaround, openWindow, remainingKg, statusLabel } from '@/lib/laundry';
@@ -176,18 +176,18 @@ export default function BookingPage() {
 
         <div className="rig">
           <div className="rig-dial" data-stale={weight.valid ? undefined : 'true'}>
-            <ScaleDial kg={kg} onChange={weight.setKg} caption="untuk pesanan ini" />
+            <ScaleDial kg={weight.dialKg} onChange={weight.setKg} caption="untuk pesanan ini" withField />
+            <DialWeigh
+              id="berat"
+              text={weight.text}
+              shown={weight.shown}
+              error={weight.error}
+              atMax={weight.atMax}
+              atMin={weight.atMin}
+              onText={weight.setText}
+              onStep={weight.setKg}
+            />
           </div>
-          <WeighStepper
-            id="berat"
-            text={weight.text}
-            shown={weight.shown}
-            error={weight.error}
-            atMax={weight.atMax}
-            atMin={weight.atMin}
-            onText={weight.setText}
-            onStep={weight.setKg}
-          />
         </div>
 
         <div className="plate settle">

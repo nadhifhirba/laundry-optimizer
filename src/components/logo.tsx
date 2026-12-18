@@ -4,23 +4,12 @@ function a11y(title?: string) {
   return title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': true as const };
 }
 
-const SHIRT = 'M24.5 6 13 12.3l4.2 8.4 4.3-2.1V37h21V18.6l4.3 2.1 4.2-8.4L39.5 6c-1 3.3-4.1 5.2-7.5 5.2S25.5 9.3 24.5 6z';
-const NEEDLE = '30.77,24.97 33.23,27.03 35.86,21.40';
-
-function Shirt() {
-  return (
-    <g transform="translate(32 33) scale(1.42) translate(-32 -21.5)">
-      <path d={SHIRT} fill="#fff" />
-      <circle cx="32" cy="26" r="7.2" fill="#ffd400" />
-      <polygon points={NEEDLE} fill="#1747c9" />
-    </g>
-  );
-}
+export const T_SHIRT = 'M8 14H26A6 6 0 0 0 38 14H56V28H43V52H21V28H8Z';
 
 export function Mark({ className = 'brand-mark', title }: Props) {
   return (
-    <svg className={className} viewBox="5 11 54 44" {...a11y(title)}>
-      <Shirt />
+    <svg className={className} viewBox="8 14 48 45.8" {...a11y(title)}>
+      <path d={T_SHIRT} fill="currentColor" />
     </svg>
   );
 }
@@ -29,7 +18,7 @@ export function MarkTile({ className = 'brand-mark', title }: Props) {
   return (
     <svg className={className} viewBox="0 0 64 64" width="32" height="32" {...a11y(title)}>
       <rect width="64" height="64" rx="14" fill="#1747c9" />
-      <Shirt />
+      <path d={T_SHIRT} fill="#fff" />
     </svg>
   );
 }

@@ -69,9 +69,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* identity: floats on the field, no bar */
 .site-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px var(--gutter); color: var(--enamel); background: var(--blue); border-bottom: 2px solid var(--blue-deep); }
-.wordmark { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; gap: 7px; }
-.wordmark .brand-mark { height: 23px; width: auto; flex: none; }
-.wordmark-word { display: block; height: 23px; width: auto; }
+.wordmark { --word: 23px; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; gap: calc(var(--word) * 0.3); color: var(--enamel); }
+.wordmark .brand-mark { height: calc(var(--word) * 1.109); width: auto; flex: none; margin-bottom: calc(var(--word) * 0.109); }
+.wordmark-word { display: block; height: var(--word); width: auto; }
 .site-nav { display: flex; gap: 8px; }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; font-size: 18px; white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 8px; }
 .nav-link:hover { text-decoration-color: var(--blue-line); }
@@ -82,7 +82,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 main { background: var(--blue); }
 .floor { min-height: min(100svh, 980px); }
 .floor-title, .order-id { grid-column: 1; grid-row: 1; align-self: start; }
-.floor-weigh { grid-column: 1; grid-row: 2; align-self: start; margin-top: 28px; }
 .rig { grid-column: 2; grid-row: 1 / span 3; display: grid; justify-items: center; align-content: center; width: var(--dial); }
 
 .floor-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 6.2vw, 92px); line-height: 1.04; letter-spacing: -0.03em; word-spacing: 0.06em; max-width: 9ch; text-wrap: balance; padding-top: 24px; }
@@ -116,15 +115,6 @@ main { background: var(--blue); }
 .dial-num { font-variant-numeric: tabular-nums; font-family: var(--font-display); font-weight: 800; font-size: 22px; fill: var(--ink); }
 .dial-end { font-family: var(--font-body); font-weight: 700; font-size: 16px; fill: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
 .dial-plate { fill: var(--ink); }
-.dial-field { position: absolute; left: 25%; top: 66.94%; width: 50%; height: 15%; display: flex; align-items: center; justify-content: center; gap: 0.25em; font-size: calc(var(--dial) * 0.078); color: var(--enamel); border-radius: 2px; }
-.dial-field:focus-within { box-shadow: 0 0 0 3px var(--yellow); }
-.dial-field[data-invalid='true'] { box-shadow: inset 0 -5px 0 var(--yellow); }
-.dial-field .stepper-input { width: 4.2ch; min-height: 0; height: 100%; font-size: 1em; color: var(--enamel); }
-.dial-field .stepper-input:focus-visible { outline: 0; }
-.dial-field .stepper-unit { font-size: 0.62em; }
-.weigh[data-split='true'] .stepper { gap: 12px; border: 0; }
-.weigh[data-split='true'] .stepper-btn { border: 2px solid var(--enamel); }
-.dial-unit { font-family: var(--font-display); font-weight: 700; font-size: 20px; fill: var(--ink-2); }
 .dial-needle { transform-origin: 180px 180px; transition: transform 160ms var(--ease); animation: needle-in 1000ms var(--ease); }
 .dial-stop { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
 .dial[data-at-max='true'] .dial-stop { fill: var(--yellow); stroke: var(--ink); stroke-width: 3; }
@@ -137,52 +127,42 @@ main { background: var(--blue); }
 .dial-hub { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; }
 
 /* weight entry */
-.weigh { display: grid; gap: 10px; width: fit-content; max-width: 100%; }
-.weigh-label { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.2; }
-.weigh-head { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.weigh-limit { padding: 2px 8px; border: 2px solid currentColor; font-weight: 700; font-size: 15px; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.04em; }
-.weigh-hint { font-size: 15px; color: var(--on-blue); text-align: center; }
-.stepper-field:focus-within { background: var(--blue-deep); }
-.stepper-input { cursor: text; text-decoration: underline dashed 2px; text-underline-offset: 6px; }
-.stepper { display: inline-flex; align-items: stretch; border: 2px solid var(--enamel); width: fit-content; }
-.stepper-btn { width: 56px; min-height: 56px; background: transparent; border: 0; font-size: 30px; line-height: 1; color: var(--enamel); }
-.stepper-btn:hover:not(:disabled) { background: var(--blue-deep); }
-.stepper-btn:active:not(:disabled) { background: var(--yellow); color: var(--ink); }
-.stepper-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.stepper-field { display: flex; align-items: center; gap: 6px; padding-inline: 10px; border-inline: 2px solid var(--enamel); }
-.stepper-field[data-invalid='true'] { border-color: var(--yellow); box-shadow: inset 0 -4px 0 var(--yellow); }
-.stepper-input { width: 4.6ch; min-height: 52px; background: transparent; border: 0; color: var(--enamel); font-size: 28px; text-align: right; padding: 0; }
-.stepper-input:focus-visible { outline-offset: 4px; }
-.stepper-unit { font-family: var(--font-display); font-weight: 600; font-size: 18px; }
 .field-error { color: var(--stop); font-weight: 700; font-size: 16px; max-width: 34ch; }
-.floor .field-error { color: var(--yellow); }
+
+/* weight entry, set into the scale face: label above the plate, minus, field and plus on the plate */
+.dial-label { position: absolute; left: 33%; width: 34%; top: 56.4%; height: 11.1%; display: grid; align-content: center; justify-items: center; gap: 0.15em; text-align: center; color: var(--ink); line-height: 1.1; pointer-events: none; }
+.dial-label-name { font-weight: 800; font-size: max(13px, calc(var(--dial) * 0.042)); }
+.dial-label-rule { font-weight: 700; font-size: max(12px, calc(var(--dial) * 0.032)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); white-space: nowrap; }
+.dial-label-rule[data-error='true'] { color: var(--stop); text-transform: none; letter-spacing: 0; }
+.dial-weigh { position: absolute; left: 21.667%; top: 69.444%; width: 56.667%; height: 16.111%; display: grid; grid-template-columns: 25.5% minmax(0, 1fr) 25.5%; border-radius: calc(var(--dial) * 0.0167); overflow: hidden; color: var(--enamel); }
+.dial-step { display: grid; place-items: center; padding: 0; background: transparent; border: 0; color: var(--enamel); font-family: var(--font-display); font-weight: 600; font-size: max(26px, calc(var(--dial) * 0.09)); line-height: 1; }
+.dial-step:hover:not(:disabled) { background: var(--blue-deep); }
+.dial-step:active:not(:disabled) { background: var(--yellow); color: var(--ink); }
+.dial-step:disabled { color: var(--ink-soft-text); opacity: 0.45; cursor: not-allowed; }
+.dial-step:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.dial-field { display: flex; align-items: baseline; justify-content: center; gap: 0.2em; padding-block: 0.1em 0; border-inline: 2px solid var(--ink-soft-line); font-size: max(18px, calc(var(--dial) * 0.064)); align-self: stretch; align-content: center; flex-wrap: nowrap; }
+.dial-field { align-items: center; }
+.dial-field:focus-within { box-shadow: inset 0 0 0 3px var(--yellow); }
+.dial-weigh[data-invalid='true'] .dial-field { box-shadow: inset 0 -5px 0 var(--yellow); }
+.dial-input { width: 3.1ch; min-width: 0; padding: 0; background: transparent; border: 0; color: var(--enamel); font-size: 1em; text-align: right; cursor: text; text-decoration: underline dashed 2px; text-underline-offset: 5px; }
+.dial-input:focus-visible { outline: 0; }
+.dial-field-unit { font-family: var(--font-display); font-weight: 600; font-size: 0.6em; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* home: headline with the price plate tilted under it on the left, the scale on the right */
+.floor-home { grid-template-rows: auto 1fr; }
+.floor-home .rig { display: contents; }
+.floor-home .rig-dial { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center; }
+.floor-home .plate { grid-column: 1; grid-row: 2; align-self: start; margin-top: 0; max-width: 620px; outline: 0; transform: rotate(-2deg); transform-origin: left bottom; animation-name: rise-tilt; }
+@keyframes rise-tilt { from { opacity: 0; transform: translateY(14px) rotate(-2deg); } }
 
 /* price plate laid across the lower rim of the dial */
 .plate { position: relative; outline: 3px solid var(--enamel); z-index: 2; margin-top: calc(var(--dial) * -0.08); width: 100%; max-width: calc(100vw - 2 * var(--gutter)); background: var(--ink); color: var(--enamel); border-top: 8px solid var(--yellow); padding: 16px 24px 22px; display: grid; gap: 10px; justify-items: start; }
 .floor-order .plate { grid-column: 1; grid-row: 2; align-self: start; margin-top: 0; max-width: 620px; outline: 0; }
 
 /* home: headline and weight controls on the left, dial with the price plate hanging off its rim on the right */
-.floor-home { --dial: clamp(280px, min(54svh, 42vw), 600px); grid-template-rows: auto auto 1fr; }
-.floor-home .rig { display: contents; }
-.floor-home .rig-dial { grid-column: 2; grid-row: 1 / span 2; justify-self: center; align-self: start; }
-.floor-home .rig .weigh { grid-column: 1; grid-row: 2; align-self: start; justify-items: start; margin-top: 8px; }
-.floor-home .weigh-head { justify-content: flex-start; }
-.floor-home .weigh-hint { text-align: left; }
-.floor-home .plate { grid-column: 2; grid-row: 3; align-self: start; width: var(--dial); max-width: calc(100vw - 2 * var(--gutter)); margin-top: calc(var(--dial) * -0.06); outline: 0; background: transparent; border-top: 0; padding: 26px 26px 24px; isolation: isolate; }
-.floor-home .plate::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-top: 8px solid var(--yellow); box-shadow: 0 0 0 3px var(--enamel); transform: rotate(-2deg); }
-.tally { display: none; }
-@media (min-width: 1001px) {
-  .floor-home .tally { display: grid; grid-column: 1; grid-row: 3; align-self: start; gap: 14px; width: min(100%, 460px); margin-top: 8px; padding-top: 18px; border-top: 3px solid var(--enamel); }
-}
-.tally-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.2; }
-.tally-lines { display: grid; }
-.tally-lines > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 9px; border-bottom: 1px solid rgba(225, 233, 255, 0.45); }
-.tally-lines dt { font-size: 16px; color: var(--on-blue); }
-.tally-lines dd { font-weight: 700; font-size: 18px; text-align: right; }
-.tally-link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--enamel); font-weight: 700; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .plate-kicker { font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--yellow); }
 .plate-note { font-size: 15px; color: var(--on-blue); max-width: 52ch; }
-.rig .weigh { justify-items: center; margin-top: 20px; }
 .order-gauge { max-width: 420px; }
 .order-gauge .gauge { background-color: var(--blue-deep); background-image: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--on-blue) calc(10% - 2px) 10%); }
 .order-gauge .gauge-fill { background: var(--on-blue); }
@@ -351,7 +331,7 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
 
 @media (max-width: 1000px) {
   .floor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; padding-top: 64px; row-gap: 20px; justify-items: start; }
-  .floor-title, .order-id, .floor-weigh, .rig { grid-column: 1; grid-row: auto; }
+  .floor-title, .order-id, .rig { grid-column: 1; grid-row: auto; }
   .rig { justify-self: center; width: var(--dial); }
   .floor { --dial: min(78vw, 56svh, 420px); }
   .floor-title { max-width: none; padding-top: 12px; }
@@ -363,13 +343,8 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
   .row-price { grid-column: 1; grid-row: 2; }
   .row-action { grid-column: 2; grid-row: 2; }
   .floor-order .plate { grid-row: auto; max-width: none; }
-  .floor-home { --dial: min(78vw, 56svh, 420px); }
-  .floor-home .rig-dial, .floor-home .rig .weigh, .floor-home .plate { grid-column: 1; grid-row: auto; }
-  .floor-home .rig .weigh { justify-self: center; justify-items: center; margin-top: 0; }
-  .floor-home .weigh-head { justify-content: center; }
-  .floor-home .weigh-hint { text-align: center; }
-  .floor-home .plate { width: calc(100% - 16px); max-width: 620px; justify-self: center; margin-top: 8px; }
-  .floor-home .plate::before { transform: rotate(-1.2deg); }
+  .floor-home .rig-dial, .floor-home .plate { grid-column: 1; grid-row: auto; justify-self: center; }
+  .floor-home .plate { width: calc(var(--dial) + 24px); max-width: calc(100vw - 2 * var(--gutter)); margin-top: calc(-20px - var(--dial) * 0.08); outline: 3px solid var(--enamel); transform-origin: center; }
   .row[data-best='true'] { margin-inline: calc(-1 * var(--gutter)); padding-inline: calc(var(--gutter) + 6px) var(--gutter); }
   .ticket-head { grid-template-columns: auto minmax(0, 1fr); }
   .ticket-amount { grid-column: 1 / -1; justify-items: start; }
@@ -383,18 +358,17 @@ legend.field-label { padding: 0; margin-bottom: 8px; }
 }
 
 @media (max-width: 560px) {
-  .wordmark .brand-mark { height: 21px; width: auto; }
-  .wordmark-word { height: 21px; }
+  .wordmark { --word: 21px; }
   .site-nav { gap: 2px; }
   .nav-link { padding: 0 8px; font-size: 16px; }
   .day-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .day-tabs .chip { flex-direction: column; justify-content: center; gap: 0; min-height: 56px; padding: 6px 8px; white-space: normal; text-align: center; line-height: 1.2; }
   .slip-total strong { font-size: 24px; }
   .floor { padding-bottom: 48px; --dial: min(74vw, 40svh, 300px); }
-  .floor-home { --dial: min(72vw, 36svh, 290px); padding-top: 20px; row-gap: 16px; }
-  .floor-home .plate { padding: 20px 16px 18px; }
+  .floor-home { --dial: min(78vw, 44svh, 320px); padding-top: 20px; row-gap: 16px; }
+  .floor-home .plate { margin-top: calc(-16px - var(--dial) * 0.08); }
+  .plate-kicker { font-size: 13px; letter-spacing: 0.05em; }
   .floor-title { font-size: 28px; }
-  .weigh-label { font-size: 18px; }
   .drum-currency { font-size: 18px; }
   .plate { padding: 14px 16px 18px; border-top-width: 6px; }
   .plate .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
@@ -434,14 +408,15 @@ body {
 }
 
 /* offline page */
-.offline-page { max-width: 34rem; margin: 0 auto; padding: max(48px, env(safe-area-inset-top)) 20px 48px; }
-.offline-page h1 { margin: 0 0 12px; text-wrap: balance; }
-.offline-page p { margin: 0 0 24px; line-height: 1.5; text-wrap: pretty; }
+.offline-page { max-width: 34rem; margin: 0 auto; padding: max(56px, env(safe-area-inset-top)) var(--gutter) 56px; color: var(--enamel); }
+.offline-page h1 { margin: 0 0 14px; font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.offline-page p { margin: 0 0 28px; line-height: 1.5; color: var(--on-blue); text-wrap: pretty; }
 .offline-retry {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: 0 24px;
-  border: 2px solid currentColor; border-radius: 999px;
-  color: inherit; font-weight: 600; text-decoration: none;
+  min-height: 48px; padding: 0 26px;
+  border: 0; border-radius: 6px;
+  background: var(--yellow); color: var(--ink); font-weight: 800; text-decoration: none;
 }
-.offline-retry:active { opacity: 0.7; }
-.offline-retry:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.offline-retry:hover { background: var(--yellow-deep); }
+.offline-retry:active { transform: translateY(1px); }
+.offline-retry:focus-visible { outline: 3px solid var(--enamel); outline-offset: 3px; }

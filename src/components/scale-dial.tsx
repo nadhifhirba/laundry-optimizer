@@ -123,7 +123,7 @@ export function ScaleDial({ kg, onChange, caption, withField }: ScaleDialProps) 
           );
         })}
       {withField ? (
-        <rect className="dial-plate" x={90} y={241} width={180} height={54} rx={4} />
+        <rect className="dial-plate" x={78} y={250} width={204} height={58} rx={6} />
       ) : (
         <text className="dial-unit" x={C} y={262} textAnchor="middle">
           kg
