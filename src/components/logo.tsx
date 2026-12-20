@@ -4,11 +4,11 @@ function a11y(title?: string) {
   return title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': true as const };
 }
 
-export const T_SHIRT = 'M8 14H26A6 6 0 0 0 38 14H56V28H43V52H21V28H8Z';
+export const T_SHIRT = 'M5 14H25A7 10 0 0 0 39 14H59V31H43V52H21V31H5Z';
 
 export function Mark({ className = 'brand-mark', title }: Props) {
   return (
-    <svg className={className} viewBox="8 14 48 45.8" {...a11y(title)}>
+    <svg className={className} viewBox="5 14 54 45.8" {...a11y(title)}>
       <path d={T_SHIRT} fill="currentColor" />
     </svg>
   );

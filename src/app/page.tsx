@@ -35,6 +35,12 @@ function serviceLine(laundry: Laundry) {
   return parts.join(', ');
 }
 
+function leftOut(laundry: Laundry) {
+  const express = laundry.express ? `tambahan express ${formatRupiah(laundry.express.surcharge)} per kg` : '';
+  if (!laundry.pickup_fee) return `Harga ini untuk cuci reguler dengan antar-jemput gratis${express ? `, belum termasuk ${express}` : ''}.`;
+  return `Harga ini untuk cuci reguler, belum termasuk antar-jemput ${formatRupiah(laundry.pickup_fee)}${express ? ` dan ${express}` : ''}.`;
+}
+
 export default function HomePage() {
   const laundries = useLaundryStore((s) => s.laundries);
   const weight = useWeight(6.5);
@@ -135,7 +141,7 @@ export default function HomePage() {
                 </p>
                 <p className="plate-note" hidden={!weight.valid}>
                   Dipilih dari semua laundry di {area} yang muat {formatKg(kg)}, dengan menimbang harga, rating dan
-                  antrean. Tidak ikut saringan di bawah.
+                  antrean. {leftOut(best)}
                 </p>
               </>
             ) : (
