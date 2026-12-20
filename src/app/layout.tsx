@@ -24,7 +24,7 @@ const text = localFont({
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Timbang', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: { default: 'Laundry · Timbang', template: '%s · Timbang' },
   description:
     'Timbang cucian, lihat harga tiap laundry di Jakarta, lalu pesan jemput dan antar.',
