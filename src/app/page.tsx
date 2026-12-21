@@ -35,6 +35,12 @@ function serviceLine(laundry: Laundry) {
   return parts.join(', ');
 }
 
+function loadThresholds(laundry: Laundry) {
+  const busyAt = formatAmount(Math.ceil(laundry.capacity_kg * 0.8));
+  const cap = formatAmount(laundry.capacity_kg);
+  return `Lega: muatan di bawah ${busyAt} kg. Ramai: ${busyAt} kg ke atas. Penuh: ${cap} kg, kapasitas hari ini.`;
+}
+
 function leftOut(laundry: Laundry) {
   const express = laundry.express ? `tambahan express ${formatRupiah(laundry.express.surcharge)} per kg` : '';
   if (!laundry.pickup_fee) return `Harga ini untuk cuci reguler dengan antar-jemput gratis${express ? `, belum termasuk ${express}` : ''}.`;
@@ -247,6 +253,8 @@ export default function HomePage() {
                 const isBest = best?.id === laundry.id;
                 const left = remainingKg(laundry);
                 const waiting = notify.includes(laundry.id);
+                const cheaperNoFit =
+                  weight.valid && !ok && best !== null && laundry.price_per_kg < best.price_per_kg;
                 return (
                   <li
                     className="row"
@@ -267,7 +275,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="row-load">
-                      <p className="load-state" data-state={laundry.status}>
+                      <p className="load-state" data-state={laundry.status} title={loadThresholds(laundry)}>
                         {statusLabel[laundry.status]}
                       </p>
                       <LoadGauge
@@ -298,6 +306,7 @@ export default function HomePage() {
 
                     <div className="row-price">
                       <span className="price figure">{formatRupiah(laundry.price_per_kg * kg)}</span>
+                      {cheaperNoFit ? <span className="row-meta no-fit">lebih murah tapi tidak muat</span> : null}
                       <span className="row-meta">{`Tarif ${formatRupiah(laundry.price_per_kg)} per kg`}</span>
                     </div>
 
