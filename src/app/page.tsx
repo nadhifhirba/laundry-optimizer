@@ -41,6 +41,14 @@ function loadThresholds(laundry: Laundry) {
   return `Lega: muatan di bawah ${busyAt} kg. Ramai: ${busyAt} kg ke atas. Penuh: ${cap} kg, kapasitas hari ini.`;
 }
 
+function loadCut(laundry: Laundry) {
+  const busyAt = formatAmount(Math.ceil(laundry.capacity_kg * 0.8));
+  const cap = formatAmount(laundry.capacity_kg);
+  if (laundry.status === 'open') return `di bawah ${busyAt}\u00a0kg`;
+  if (laundry.status === 'busy') return `${busyAt} dari ${cap}\u00a0kg`;
+  return `${cap}\u00a0kg terisi`;
+}
+
 function leftOut(laundry: Laundry) {
   const express = laundry.express ? `tambahan express ${formatRupiah(laundry.express.surcharge)} per kg` : '';
   if (!laundry.pickup_fee) return `Harga ini untuk cuci reguler dengan antar-jemput gratis${express ? `, belum termasuk ${express}` : ''}.`;
@@ -230,6 +238,10 @@ export default function HomePage() {
             </div>
           </div>
 
+          <p className="load-key">
+            <span data-state="open">Lega</span> di bawah 80% kapasitas harian, <span data-state="busy">Ramai</span> dari
+            80%, <span data-state="full">Penuh</span> saat kapasitas habis.
+          </p>
           {weight.valid ? null : (
             <p className="list-reason" id="alasan-daftar" role="status">
               Pesanan ditahan sampai berat cucian di atas benar.
@@ -277,6 +289,7 @@ export default function HomePage() {
                     <div className="row-load">
                       <p className="load-state" data-state={laundry.status} title={loadThresholds(laundry)}>
                         {statusLabel[laundry.status]}
+                        <span className="load-cut">{loadCut(laundry)}</span>
                       </p>
                       <LoadGauge
                         load={laundry.current_load_kg}
@@ -307,6 +320,9 @@ export default function HomePage() {
                     <div className="row-price">
                       <span className="price figure">{formatRupiah(laundry.price_per_kg * kg)}</span>
                       {cheaperNoFit ? <span className="row-meta no-fit">lebih murah tapi tidak muat</span> : null}
+                      {laundry.pickup_fee ? (
+                        <span className="row-meta pickup-fee">+{formatRupiah(laundry.pickup_fee)}&nbsp;antar-jemput</span>
+                      ) : null}
                       <span className="row-meta">{`Tarif ${formatRupiah(laundry.price_per_kg)} per kg`}</span>
                     </div>
 
@@ -339,8 +355,10 @@ export default function HomePage() {
                           {waiting ? (
                             <>
                               <Check size={18} aria-hidden="true" />
-                              Akan dikabari
+                              {laundry.status === 'full' ? 'Dikabari saat buka besok pagi' : 'Akan dikabari'}
                             </>
+                          ) : laundry.status === 'full' ? (
+                            'Kabari saat buka lagi besok pagi'
                           ) : (
                             'Kabari saya'
                           )}
