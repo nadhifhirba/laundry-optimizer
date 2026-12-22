@@ -51,7 +51,15 @@ export function DialWeigh({ id, text, shown, error, atMax, atMin, onText, onStep
         >
           −
         </button>
-        <span className="dial-field">
+        <span
+          className="dial-field"
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget || (event.target as HTMLElement).classList.contains('dial-field-unit')) {
+              event.preventDefault();
+              document.getElementById(id)?.focus();
+            }
+          }}
+        >
           <input
             id={id}
             className="dial-input figure"

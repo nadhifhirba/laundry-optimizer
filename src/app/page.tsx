@@ -42,11 +42,8 @@ function loadThresholds(laundry: Laundry) {
 }
 
 function loadCut(laundry: Laundry) {
-  const busyAt = formatAmount(Math.ceil(laundry.capacity_kg * 0.8));
   const cap = formatAmount(laundry.capacity_kg);
-  if (laundry.status === 'open') return `di bawah ${busyAt}\u00a0kg`;
-  if (laundry.status === 'busy') return `${busyAt} dari ${cap}\u00a0kg`;
-  return `${cap}\u00a0kg terisi`;
+  return `${formatAmount(laundry.current_load_kg)} dari ${cap}\u00a0kg terisi`;
 }
 
 function leftOut(laundry: Laundry) {
@@ -321,7 +318,9 @@ export default function HomePage() {
                       <span className="price figure">{formatRupiah(laundry.price_per_kg * kg)}</span>
                       {cheaperNoFit ? <span className="row-meta no-fit">lebih murah tapi tidak muat</span> : null}
                       {laundry.pickup_fee ? (
-                        <span className="row-meta pickup-fee">+{formatRupiah(laundry.pickup_fee)}&nbsp;antar-jemput</span>
+                        <span className="row-meta pickup-fee">
+                          {formatRupiah(laundry.price_per_kg * kg + laundry.pickup_fee)} dengan antar-jemput
+                        </span>
                       ) : null}
                       <span className="row-meta">{`Tarif ${formatRupiah(laundry.price_per_kg)} per kg`}</span>
                     </div>
